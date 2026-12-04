@@ -1,0 +1,48 @@
+# A throwaway Smarter platform for the Test workflow (.github/workflows/test.yml), which validates the manifests
+# on it: the latest release of the Smarter image from Docker Hub, with its own MariaDB and Redis. The workflow
+# initializes it and creates its own api key, so the tests need no secret, and also run on Dependabot's pull
+# requests, which receive none. Nothing here is a credential: the passwords are the local environment's defaults,
+# and the platform has no LLM, AWS or Kubernetes credentials, which validating a manifest doesn't use.
+#
+# Start it from your own computer, e.g. to reproduce a failure:
+#   docker compose -f .github/ci/docker-compose.yml up -d --wait
+# then run the workflow's "Initialize the platform" step, and make test with the key it prints.
+name: smarter-ci
+
+services:
+  smarter-mariadb:
+    image: mariadb:latest
+    environment:
+      MYSQL_ROOT_PASSWORD: smarter
+      MYSQL_DATABASE: smarter
+      MYSQL_USER: smarter
+      MYSQL_PASSWORD: smarter
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      retries: 60
+
+  smarter-redis:
+    image: redis:latest
+    command: ["redis-server", "--requirepass", "smarter"]
+
+  # The service names smarter-mariadb and smarter-redis, and the password smarter, are the platform's defaults in
+  # the local environment, so the api needs no other setting.
+  smarter-api:
+    image: mcdaniel0073/smarter:latest
+    environment:
+      SMARTER_ENVIRONMENT: local
+      # the database server's administrator, which initialize_platform passes to the scripts of the repositories
+      # it loads, e.g. to the one that creates Stackademy's course database.
+      SMARTER_SUBSYSTEM_SQL_ROOT_PASSWORD: smarter
+    ports:
+      - "9357:9357"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9357/healthz/')"]
+      interval: 3s
+      retries: 60
+    depends_on:
+      smarter-mariadb:
+        condition: service_healthy
+      smarter-redis:
+        condition: service_started

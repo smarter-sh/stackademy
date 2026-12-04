@@ -3,11 +3,10 @@
 # checks in .pre-commit-config.yaml. The result shows on the pull request, and the coverage of scripts/ goes to
 # Codecov, for the README's badge.
 #
-# Needs, in the repository's settings (Secrets and variables, Actions):
-#   - the secret SMARTER_API_KEY: an api key of the platform that validates the manifests;
-#   - the variable SMARTER_BASE_URL: that platform's url, e.g. https://platform.example.com;
-#   - the secret CODECOV_TOKEN: the repository's upload token on codecov.io, for the coverage of scripts/.
-# Pull requests from forks don't receive the secret, so their tests stop with an error that says so.
+# The platform is a throwaway one, started in the job from the latest Smarter image (.github/ci/docker-compose.yml),
+# initialized, and given an api key that exists only for this run, so the tests need no secret. The one secret,
+# CODECOV_TOKEN (the repository's upload token on codecov.io), only sends the coverage: pull requests from forks
+# and from Dependabot, which receive no secrets, run the tests and skip the upload.
 name: Test
 
 on:
@@ -19,11 +18,17 @@ on:
 permissions:
   contents: read
 
+env:
+  COMPOSE_FILE: .github/ci/docker-compose.yml
+
 jobs:
   test:
     name: Validate the manifests
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    env:
+      # here, so that the upload's step can test it: a step's if can't read secrets.
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
     steps:
       - name: Get the repository's files
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -33,20 +38,48 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Start a Smarter platform
+        run: docker compose up --detach --wait --quiet-pull
+
+      # initialize_platform creates the platform's admin, as on every Smarter platform, and loads the example
+      # manifests and Stackademy. Some of its steps log errors here, e.g. those that need an LLM provider's or a
+      # search service's api key, AWS or Kubernetes: validating a manifest needs none of them. Then an api key of
+      # the admin, which is masked in the log and exported to the next steps. Its command's output is never
+      # printed, because it contains the key.
+      - name: Initialize the platform and create an api key
+        run: |
+          docker compose exec -T smarter-api python manage.py migrate --noinput
+          docker compose exec -T smarter-api python manage.py initialize_platform
+          output=$(docker compose exec -T smarter-api python manage.py create_api_key --username=admin --description="GitHub Actions run ${GITHUB_RUN_ID}" 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g')
+          key=$(printf '%s\n' "$output" | sed -n 's/^API key: //p')
+          if [ -z "$key" ]; then
+            # no key in it, so its output can be shown.
+            printf '%s\n' "$output"
+            echo "::error::manage.py create_api_key printed no api key."
+            exit 1
+          fi
+          echo "::add-mask::$key"
+          echo "SMARTER_API_KEY=$key" >> "$GITHUB_ENV"
+
       - name: Run the tests
         env:
-          SMARTER_API_KEY: ${{ secrets.SMARTER_API_KEY }}
-          SMARTER_BASE_URL: ${{ secrets.SMARTER_BASE_URL }}
+          SMARTER_BASE_URL: http://localhost:9357
         run: |
           make init
           make test
 
+      - name: Show the platform's log
+        if: failure()
+        run: docker compose logs --no-color --tail=300 smarter-api
+
       - name: Write the coverage report
+        if: env.CODECOV_TOKEN != ''
         run: venv/bin/python -m coverage xml
 
       - name: Upload the coverage report to Codecov
+        if: env.CODECOV_TOKEN != ''
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: ./coverage.xml
           fail_ci_if_error: true
-          token: ${{ secrets.CODECOV_TOKEN }}
+          token: ${{ env.CODECOV_TOKEN }}
