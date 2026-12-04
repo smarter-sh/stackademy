@@ -54,16 +54,21 @@ repos:
   # https://github.com/smarter-sh/smarter/tree/main/smarter/smarter/apps/api/v1/contract/sam
   # Each folder holds manifests of one kind, except a department's connections/, whose Secret and SqlConnection
   # are told apart by their file names: *-password.yaml and *-db.yaml.
+  # require_serial: pre-commit otherwise splits a hook's files into batches that run in parallel processes, and
+  # check-jsonschema's download cache isn't safe for that (up to 0.40.0 at least): one process can read the cached
+  # schema while another is still writing it, and fail with "schemafile could not be parsed as JSON".
   - repo: https://github.com/python-jsonschema/check-jsonschema
     rev: 0.39.0
     hooks:
       - id: check-jsonschema
+        require_serial: true
         name: validate Secret manifests
         files: ^(secrets/.*|departments/[^/]+/connections/.*-password)\.ya?ml$
         args:
           - --schemafile
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/Secret.schema.json
       - id: check-jsonschema
+        require_serial: true
         name: validate SqlConnection manifests
         types_or: [file]
         files: ^(connections/sql/.*|departments/[^/]+/connections/.*-db)\.ya?ml(\.tpl)?$
@@ -73,6 +78,7 @@ repos:
           - --schemafile
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/SqlConnection.schema.json
       - id: check-jsonschema
+        require_serial: true
         name: validate ApiConnection manifests
         types_or: [file]
         files: ^connections/api/.*\.ya?ml(\.tpl)?$
@@ -82,48 +88,56 @@ repos:
           - --schemafile
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/ApiConnection.schema.json
       - id: check-jsonschema
+        require_serial: true
         name: validate SqlPlugin manifests
         files: ^(plugins/sql|departments/[^/]+/plugins)/.*\.ya?ml$
         args:
           - --schemafile
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/SqlPlugin.schema.json
       - id: check-jsonschema
+        require_serial: true
         name: validate ApiPlugin manifests
         files: ^plugins/api/.*\.ya?ml$
         args:
           - --schemafile
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/ApiPlugin.schema.json
       - id: check-jsonschema
+        require_serial: true
         name: validate LLMClient manifests
         files: ^(departments/[^/]+/)?llm-clients/.*\.ya?ml$
         args:
           - --schemafile
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/LLMClient.schema.json
       - id: check-jsonschema
+        require_serial: true
         name: validate Budget manifests
         files: ^budgets/.*\.ya?ml$
         args:
           - --schemafile
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/Budget.schema.json
       - id: check-jsonschema
+        require_serial: true
         name: validate Guardrail manifests
         files: ^departments/[^/]+/guardrails/.*\.ya?ml$
         args:
           - --schemafile
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/Guardrail.schema.json
       - id: check-jsonschema
+        require_serial: true
         name: validate Orchestrator manifests
         files: ^departments/[^/]+/orchestrators/.*\.ya?ml$
         args:
           - --schemafile
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/Orchestrator.schema.json
       - id: check-jsonschema
+        require_serial: true
         name: validate Account manifests
         files: ^org/accounts/.*\.ya?ml$
         args:
           - --schemafile
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/Account.schema.json
       - id: check-jsonschema
+        require_serial: true
         name: validate User manifests
         files: ^org/users/.*\.ya?ml$
         args:
