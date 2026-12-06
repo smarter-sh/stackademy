@@ -58,7 +58,7 @@ repos:
   # check-jsonschema's download cache isn't safe for that (up to 0.40.0 at least): one process can read the cached
   # schema while another is still writing it, and fail with "schemafile could not be parsed as JSON".
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.39.0
+    rev: 0.40.0
     hooks:
       - id: check-jsonschema
         require_serial: true
