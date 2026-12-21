@@ -110,6 +110,15 @@ repos:
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/LLMClient.schema.json
       - id: check-jsonschema
         require_serial: true
+        name: validate Interview manifests
+        files: ^interviews/.*\.ya?ml$
+        args:
+          - --schemafile
+          # The Interview schema is read from smarter's alpha branch, the one that publishes it until the
+          # platform release that includes Interviews. Then this url changes to main, as the other kinds' do.
+          - https://raw.githubusercontent.com/smarter-sh/smarter/alpha/smarter/smarter/apps/api/v1/contract/sam/Interview.schema.json
+      - id: check-jsonschema
+        require_serial: true
         name: validate Budget manifests
         files: ^budgets/.*\.ya?ml$
         args:

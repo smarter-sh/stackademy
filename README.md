@@ -217,7 +217,8 @@ folders group the manifests by kind:
 | [`connections/api/`](connections/api/)               | How to reach the course catalogue's API                                     |
 | [`plugins/sql/`](plugins/sql/)                       | The tool that searches the database, and its SQL query                      |
 | [`plugins/api/`](plugins/api/)                       | The tool that searches the API                                              |
-| [`llm-clients/`](llm-clients/)                       | The two Stanleys: their model, instructions, chat text and colors           |
+| [`interviews/`](interviews/)                         | The Python placement quiz, which an advisor gives before it recommends      |
+| [`llm-clients/`](llm-clients/)                       | The Stanleys: their model, instructions, quiz, chat text and colors         |
 | [`budgets/`](budgets/)                               | The project's spending limits                                               |
 | [`org/`](org/)                                       | Stackademy's organization: its accounts, and the people who may sign in     |
 | [`departments/`](departments/)                       | Each department's own resources, e.g. its database connection               |
@@ -256,6 +257,10 @@ in yours.
 
 Now ask something unrelated, such as _"What is the capital of France?"_. Stanley's instructions tell him to stay
 on topic, and he should decline.
+
+The third advisor, `stackademy_python_check`, starts with a quiz instead: seven questions on the Python that
+Stackademy's CS102 teaches. Answer one wrong to see it ask an easier question on the same idea, then ask Stanley
+which courses you can take next. See [The placement quiz](#the-placement-quiz-interviews).
 
 If the advisors aren't in your account, you can add them yourself: see [Make it your own](#make-it-your-own).
 
@@ -591,6 +596,40 @@ An LLMClient is the assistant that your users talk to. Its spec has three parts:
 - **`plugins`** lists, by name, the tools that the assistant may use.
 
 [LLMClients on docs.smarter.sh](https://docs.smarter.sh/en/latest/smarter-resources/smarter-llmclient.html)
+
+### The placement quiz: [`interviews/`](interviews/)
+
+CS104 Data Structures, CS106 Object-Oriented Programming and CS109 Database Systems all require CS102 Programming
+Fundamentals, Stackademy's course on Python. Plenty of students already know that much Python, and ask whether they
+can skip it. The third Stanley, `stackademy_python_check`, answers with a short quiz before anything else:
+
+```yaml
+kind: Interview
+spec:
+  mode: quiz
+  quiz:
+    passingScore: 70 # a student needs 70% to skip CS102
+    showAnswers: atEnd # the answers are shown once the quiz is over
+    maxAttempts: 3
+    timeLimitMinutes: 20
+  steps:
+    - name: list_index
+      type: multipleChoice
+      prompt: What does this print? ...
+      options: [green, red, blue, An IndexError]
+      correct: [green]
+      next:
+        - when: [correct]
+          goTo: loop_range # a right answer moves on
+        - goTo: list_index_easier # a wrong one gets an easier question on the same idea
+```
+
+An Interview is a conversation that Smarter runs step by step, so every student gets the same questions, scored
+the same way, rather than whatever the model thinks of asking. Smarter grades the multiple-choice questions itself.
+The last question asks for a small function, which the model grades against the `rubric` that the step gives it.
+The LLMClient names the quiz in `config.interview`, and once the quiz is over, Stanley reads the student's answers,
+looks up the courses they're ready for with the same `stackademy_sql` tool as the catalogue advisor, and explains
+what they missed. [Interviews on docs.smarter.sh](https://docs.smarter.sh/en/latest/smarter-resources/smarter-interview.html)
 
 ### The budget: [`budgets/`](budgets/)
 

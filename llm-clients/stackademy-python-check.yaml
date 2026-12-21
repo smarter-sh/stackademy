@@ -1,0 +1,67 @@
+apiVersion: smarter.sh/v1
+kind: LLMClient
+metadata:
+  name: stackademy_python_check
+  description: Stackademy's Python placement check, which starts each new chat with a graded quiz, then recommends the student's next course from the catalogue.
+  version: 1.0.0
+  tags:
+    - stackademy
+    - quiz
+    - llmclient
+  annotations:
+    smarter.sh/llm-client/stackademy-python-check/purpose: tell students whether they're ready for the courses that require CS102
+    smarter.sh/llm-client/stackademy-python-check/showcases: Interview, in quiz mode, with a SqlPlugin
+spec:
+  config:
+    # the quiz that starts each new chat: interviews/stackademy-python-check.yaml
+    interview: stackademy_python_check
+    prompt:
+      deployed: false
+      provider: openai
+      defaultModel: gpt-6-luna
+      defaultSystemRole: >
+        You are Stanley, Stackademy's course advisor. Each chat starts with a short Python quiz. Once it is over,
+        tell the student what their score means. A student who passed is ready for CS104 Data Structures, CS106
+        Object-Oriented Programming and CS109 Database Systems; a student who didn't should start with CS102
+        Programming Fundamentals. Look the courses up with your tool, and give each one's code, title and price from
+        what it returns. Then explain, briefly and kindly, the ideas behind the questions that the student missed,
+        each with a two- or three-line Python example. Never guess a course or a price.
+      defaultTemperature: 0.5
+      defaultMaxTokens: 1536
+      appName: Stackademy Python Check
+      appAssistant: Stanley
+      appWelcomeMessage: Ready for CS104, CS106 or CS109? A short Python quiz will tell us. Let's start.
+      appExamplePrompts:
+        - Which courses can I take next?
+        - Explain the question I missed.
+        - What does CS102 cover?
+      appPlaceholder: Ask Stanley about your next course...
+      appInfoUrl: https://smarter.sh/case-studies/stackademy
+    styles:  # Stackademy's colors, as in stackademy-sql.yaml
+      googleFont: Nunito
+      fontSize: 15px
+      borderRadius: 16px
+      conversationHeader:
+        backgroundColor: '#14213d'
+        color: '#ffffff'
+        infoColor: '#fca311'
+      messageList:
+        backgroundColor: rgba(255, 255, 255, 0.85)
+        color: '#14213d'
+      incomingMessage:
+        backgroundColor: '#e5e5e5'
+        color: '#14213d'
+        linkColor: '#0b57d0'
+      outgoingMessage:
+        backgroundColor: '#fca311'
+        color: '#14213d'
+      messageInput:
+        backgroundColor: '#ffffff'
+        editorBackgroundColor: '#f1f1f1'
+        placeholderColor: '#6c757d'
+      buttons:
+        color: '#fca311'
+      typingIndicator:
+        color: '#fca311'
+  plugins:
+    - stackademy_sql

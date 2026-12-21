@@ -1,0 +1,132 @@
+---
+# A short, graded quiz on the Python that Stackademy's CS104 Data Structures, CS106 Object-Oriented Programming and
+# CS109 Database Systems expect from day one: the content of CS102 Programming Fundamentals, their prerequisite.
+# A student who passes is ready for them; one who doesn't starts with CS102. A wrong answer leads to an easier
+# question on the same idea, and the last question, a small function, is graded by the LLM against a rubric.
+#
+# The stackademy_python_check LLMClient runs it at the start of each new chat, with spec.config.interview.
+# Documentation: https://docs.smarter.sh/smarter-resources/smarter-interview.html
+apiVersion: smarter.sh/v1
+kind: Interview
+metadata:
+  name: stackademy_python_check
+  description: A graded quiz on the Python that CS104, CS106 and CS109 expect, the content of their prerequisite, CS102.
+  version: 1.0.0
+  tags:
+    - stackademy
+    - quiz
+    - python
+  annotations:
+    smarter.sh/interview/audience: students who want to skip CS102 Programming Fundamentals
+spec:
+  mode: quiz
+  quiz:
+    passingScore: 70
+    showAnswers: atEnd
+    maxAttempts: 3
+    timeLimitMinutes: 20
+  steps:
+    - name: welcome
+      type: content
+      prompt: >
+        Seven questions on basic Python, the content of CS102 Programming Fundamentals. Score 70% or more and you're
+        ready for CS104, CS106 and CS109 without it. You'll see the answers at the end.
+    - name: list_index
+      type: multipleChoice
+      prompt: |
+        What does this print?
+
+        ```python
+        colors = ["red", "green", "blue"]
+        print(colors[1])
+        ```
+      options:
+        - green
+        - red
+        - blue
+        - An IndexError
+      correct:
+        - green
+      next:
+        - when: [correct]
+          goTo: loop_range
+        - goTo: list_index_easier
+    - name: list_index_easier
+      type: multipleChoice
+      prompt: In Python, what is the index of the first item of a list?
+      options: ["0", "1", "-1"]
+      correct: ["0"]
+    - name: loop_range
+      type: multipleChoice
+      prompt: |
+        What does this print?
+
+        ```python
+        total = 0
+        for n in range(4):
+            total += n
+        print(total)
+        ```
+      options: ["6", "10", "4", "0"]
+      correct: ["6"]
+    - name: function_return
+      type: multipleChoice
+      prompt: A function ends without a return statement. What does a call to it give back?
+      options:
+        - None
+        - "0"
+        - The value of its last line
+        - An error
+      correct:
+        - None
+    - name: dictionary
+      type: multipleChoice
+      prompt: |
+        Which expression gives the price of CS104?
+
+        ```python
+        prices = {"CS102": 500, "CS104": 550}
+        ```
+      options:
+        - prices["CS104"]
+        - prices[1]
+        - prices.CS104
+        - prices("CS104")
+      correct:
+        - prices["CS104"]
+      next:
+        - when: [correct]
+          goTo: mutable_types
+        - goTo: dictionary_easier
+    - name: dictionary_easier
+      type: multipleChoice
+      prompt: What does a Python dictionary hold?
+      options:
+        - Pairs of keys and values
+        - Only numbers, in order
+        - The lines of a text file
+      correct:
+        - Pairs of keys and values
+    - name: mutable_types
+      type: multipleChoice
+      prompt: Which of these can you change after you create it?
+      maxPicks: 2
+      options:
+        - A list
+        - A dictionary
+        - A tuple
+        - A string
+      correct:
+        - A list
+        - A dictionary
+    - name: write_function
+      type: text
+      prompt: >
+        Write a Python function, average(numbers), that returns the average of a list of numbers, and returns 0 for
+        an empty list. Plain text is fine: indent it as you would in a file.
+      rubric: >
+        The answer defines a function named average with one parameter, handles the empty list by returning 0 rather
+        than dividing by zero, and otherwise returns the sum of the numbers divided by how many there are, with sum()
+        and len() or with a loop. Small slips of syntax that a beginner would fix at once, such as a missing colon,
+        cost one point, not two.
+      points: 2
