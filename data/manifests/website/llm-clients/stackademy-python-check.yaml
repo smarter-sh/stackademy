@@ -13,7 +13,7 @@ metadata:
     smarter.sh/llm-client/stackademy-python-check/showcases: Interview, in quiz mode, with a SqlPlugin
 spec:
   config:
-    # the quiz that starts each new chat: interviews/stackademy-python-check.yaml
+    # the quiz that starts each new chat: data/manifests/website/interviews/stackademy-python-check.yaml
     interview: stackademy_python_check
     prompt:
       deployed: false

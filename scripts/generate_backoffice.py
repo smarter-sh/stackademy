@@ -7,7 +7,8 @@ work with, and what the department assistants in this repository answer from: wh
 who enrolled and paid, what the company spent, and which lessons are still being made. This script writes it as
 ``backoffice.sql``, which ``create-course-database.sh`` loads after ``stackademy.sql``, and the read-only database
 user of each department, with the tables that it may read, as ``backoffice-grants.txt``, which the same script
-checks, and the User manifests of the employees who may sign in, in ``org/users/``.
+checks, the User manifests of the employees who may sign in, in ``data/manifests/org/users/``, and the course Catalog that the
+enrollment Interview sells from, in ``data/manifests/website/catalogs/``.
 
 Everything is fictional, and generated, not typed. It covers one fiscal year, 2025, and is the same every time:
 the random numbers come from a fixed seed, so a question such as "What was the tuition revenue in Q3?" has the same
@@ -16,7 +17,7 @@ changing it, and commit both files:
 
 .. code-block:: console
 
-    python3 scripts/generate_backoffice.py            # write backoffice.sql, backoffice-grants.txt, org/users/
+    python3 scripts/generate_backoffice.py            # write backoffice.sql, backoffice-grants.txt, data/manifests/org/users/
     python3 scripts/generate_backoffice.py --check    # fail if either is out of date, as the checks do
 
 It uses only Python's standard library.
@@ -35,8 +36,10 @@ HERE = Path(__file__).resolve().parent
 CATALOGUE_SQL = HERE / "stackademy.sql"
 BACKOFFICE_SQL = HERE / "backoffice.sql"
 GRANTS_TXT = HERE / "backoffice-grants.txt"
-USERS_DIR = HERE.parent / "org" / "users"
+USERS_DIR = HERE.parent / "data" / "manifests" / "org" / "users"
 """The User manifests of the employees who may sign in, which this script writes too."""
+CATALOG_YAML = HERE.parent / "data" / "manifests" / "website" / "catalogs" / "stackademy-courses.yaml"
+"""The Catalog of the courses that the enrollment Interview sells, which this script writes too."""
 
 DATABASE = "stackademy"
 SEED = 20250101
@@ -50,7 +53,10 @@ EMAIL_DOMAIN = "stackademy.example"
 # Who may read what. Each department's assistant connects as its own read-only user, whose password is its name,
 # and may read only its department's tables, so that the database itself keeps, e.g., salaries from Accounting.
 # -----------------------------------------------------------------------------------------------------------------
-CATALOGUE_TABLES = ["courses", "cohorts", "course_modules", "lessons"]
+CATALOGUE_TABLES = ["courses", "cohorts", "course_modules", "lessons", "office_hours"]
+ONLINE_TABLES = ["courses", "promo_codes", "tax_rates"]
+"""What the platform's Stackademy demo endpoints read, as stackademy_web: the enrollment Interview's validator of
+promo codes, and its quote of discounts and taxes."""
 BOARD_VIEWS: dict[str, str] = {
     # The executives' Board Pack reads these views, never the tables beneath them: totals by department, month and
     # course, so that no one's salary, and no student, reaches the board. Each is a SQL SECURITY DEFINER view, which
@@ -104,6 +110,7 @@ BOARD_VIEWS: dict[str, str] = {
 GRANTS: dict[str, list[str]] = {
     "stackademy_catalog": CATALOGUE_TABLES,
     "stackademy_catalog_proxy": CATALOGUE_TABLES,
+    "stackademy_web": ONLINE_TABLES,
     "stackademy_hr": ["departments", "employees", "compensation", "pto_balances", "pto_requests", "job_requisitions"],
     "stackademy_admissions": [
         "courses",
@@ -258,6 +265,45 @@ CORPORATE_CLIENTS = [
 ]
 
 PROMO_CODES = [("EARLYBIRD", 15), ("ALUMNI", 20), ("SPRING25", 10), ("TEAM5", 25)]
+ONLINE_PROMO_CODES = [
+    ("WELCOME10", 10, datetime.date(2026, 1, 1), datetime.date(2030, 12, 31)),
+    ("CAREER20", 20, datetime.date(2026, 1, 1), datetime.date(2030, 12, 31)),
+    ("FALL24", 15, datetime.date(2024, 9, 1), datetime.date(2024, 12, 31)),
+]
+"""The promotions of online enrollment, which the enrollment Interview's validator checks: two that are valid until
+2030, and one that has expired, so that the validator has something to refuse. They come after the 2025 codes of the
+back office, whose enrollments never use them, so that adding them changed none of its numbers."""
+TAX_RATES = [
+    ("CA", "ON", "Ontario", "HST", "13.00"),
+    ("CA", "NS", "Nova Scotia", "HST", "14.00"),
+    ("CA", "QC", "Quebec", "GST and QST", "14.98"),
+    ("CA", "BC", "British Columbia", "GST", "5.00"),
+    ("CA", "AB", "Alberta", "GST", "5.00"),
+    ("US", "NY", "New York", "Sales tax", "8.88"),
+    ("US", "TX", "Texas", "Sales tax", "8.25"),
+    ("US", "WA", "Washington", "Sales tax", "10.25"),
+    ("GB", "", "", "VAT", "20.00"),
+    ("DE", "", "", "VAT", "19.00"),
+    ("FR", "", "", "VAT", "20.00"),
+    ("AU", "", "", "GST", "10.00"),
+    ("IN", "", "", "GST", "18.00"),
+]
+"""The sales taxes on online courses that the enrollment Interview's quote adds, by country and region (an empty
+region covers the whole country), with the region's code and its name, since a person may write either. The rates
+are illustrative, and a place that isn't listed pays no tax."""
+COURSE_LEVELS = [
+    ("foundations", "Foundations", "100-level courses, for students who are new to computer science."),
+    ("core", "Core", "200-level courses, the core of a computer science education."),
+    ("advanced", "Advanced", "300-level courses, for students who have taken the core."),
+    ("professional", "Professional", "400-level courses, which prepare students for work."),
+]
+"""The Catalog's categories: a course's level is the first digit of its number, e.g. CS210 is Core."""
+COURSE_FORMATS = [("self_paced", "Self-paced", "0.00"), ("live_cohort", "Live cohort, with an instructor", "250.00")]
+"""How a student takes a course, which the enrollment's cart asks: a live cohort costs more."""
+COURSE_ADD_ONS = [("certificate_exam", "Proctored certificate exam", "150.00"), ("mentoring", "Four 1:1 mentoring sessions", "300.00")]
+"""What a student may add to a course."""
+OFFICE_HOURS_TIMES = [("Monday", "10:00"), ("Tuesday", "14:00"), ("Wednesday", "16:00"), ("Thursday", "11:00"), ("Friday", "15:00")]
+"""The weekly times of the instructors' office hours, which instructors take in turn."""
 EXPENSE_CATEGORIES = [("Travel", 300, 1400), ("Meals", 40, 220), ("Conference", 400, 1800), ("Software", 20, 300)]
 MODULE_TITLES = ["Foundations", "Core Concepts", "Applied Techniques", "Case Studies", "Capstone Exercise"]
 ASSET_TYPES = ["video", "transcript", "artwork"]
@@ -275,10 +321,10 @@ ACCOUNT_NUMBERS = {
     "CONT": "2718-2818-0004",
     "ADM": "2718-2818-0005",
 }
-"""Stackademy's accounts, by department, as org/accounts declares them."""
+"""Stackademy's accounts, by department, as data/manifests/org/accounts declares them."""
 
 DEMO_PASSWORD_SECRET = "stackademy_demo_password"
-"""The Secret, in secrets/, whose published value is every demonstration user's password."""
+"""The Secret, in data/manifests/website/secrets/, whose published value is every demonstration user's password."""
 
 LOGINS = [
     # (title, [(account, whether they administer it)]): the employees who may sign in, the first of each title.
@@ -300,12 +346,12 @@ OWNERS_YAML = HERE.parent / "owners.yaml"
 
 DEPARTMENT_FOLDERS = [
     # (folder, account, the title of the employee who owns it)
-    ("departments/executive", "CORP", "Chief Executive Officer"),
-    ("departments/it", "IT", "Head of IT"),
-    ("departments/hr", "HR", "HR Director"),
-    ("departments/accounting", "FIN", "Chief Financial Officer"),
-    ("departments/content", "CONT", "Head of Course Content"),
-    ("departments/admissions", "ADM", "Admissions Director"),
+    ("data/manifests/departments/executive", "CORP", "Chief Executive Officer"),
+    ("data/manifests/departments/it", "IT", "Head of IT"),
+    ("data/manifests/departments/hr", "HR", "HR Director"),
+    ("data/manifests/departments/accounting", "FIN", "Chief Financial Officer"),
+    ("data/manifests/departments/content", "CONT", "Head of Course Content"),
+    ("data/manifests/departments/admissions", "ADM", "Admissions Director"),
 ]
 CREDENTIALS_OWNER = "Head of IT"
 """The title of the employee who owns every department's credentials, in its connections/ subfolder."""
@@ -372,6 +418,20 @@ def read_courses() -> list[tuple[int, str, str, int]]:
     if len(courses) != 48:
         raise SystemExit(f"expected 48 courses in {CATALOGUE_SQL.name}, found {len(courses)}")
     return courses
+
+
+def read_descriptions() -> dict[str, str]:
+    """
+    The courses' descriptions, from ``stackademy.sql``, for the Catalog.
+
+    :returns: Each course's description, by its code.
+    """
+    sql = CATALOGUE_SQL.read_text(encoding="utf-8")
+    pattern = re.compile(r"\(\d+,'(CS\d+)','(?:[^']|'')*','((?:[^']|'')*)',\d+\.\d{2},(?:NULL|\d+)\)")
+    descriptions = {}
+    for match in pattern.finditer(sql):
+        descriptions[match.group(1)] = match.group(2).replace("''", "'")
+    return descriptions
 
 
 def day_of_year(rng: random.Random, start: datetime.date, end: datetime.date) -> datetime.date:
@@ -1001,6 +1061,50 @@ class Backoffice:
         self.build_corporate()
         self.build_content()
         self.build_accounting()
+        # the online enrollment's data draws no random numbers, so that it changes nothing that came before it.
+        self.build_online()
+
+    # ------------------------------------------------------------------------------------------------------------
+    # Online enrollment, and the instructors' office hours
+    # ------------------------------------------------------------------------------------------------------------
+    def build_online(self) -> None:
+        promo_codes = self.tables["promo_codes"]
+        for code, percent, valid_from, valid_to in ONLINE_PROMO_CODES:
+            promo_codes.rows.append((code, percent, valid_from, valid_to))
+
+        tax_rates = self.table(
+            "tax_rates",
+            "  `country` char(2) NOT NULL,\n  `region` varchar(8) NOT NULL,\n  `region_name` varchar(64) NOT NULL,\n"
+            "  `tax_name` varchar(32) NOT NULL,\n"
+            "  `percent` decimal(5,2) NOT NULL,\n  PRIMARY KEY (`country`, `region`)",
+        )
+        for country, region, region_name, tax_name, percent in TAX_RATES:
+            basis_points = int(percent.replace(".", ""))
+            tax_rates.rows.append((country, region, region_name, tax_name, Money(basis_points)))
+
+        office_hours = self.table(
+            "office_hours",
+            "  `slot_id` int NOT NULL,\n  `instructor` varchar(64) NOT NULL,\n  `course_code` varchar(10) NOT NULL,\n"
+            "  `weekday` varchar(9) NOT NULL,\n  `start_time` time NOT NULL,\n  `minutes` int NOT NULL,\n"
+            "  `location` varchar(96) NOT NULL,\n  PRIMARY KEY (`slot_id`),\n  KEY `course_code` (`course_code`)",
+        )
+        code_of = {course_id: code for course_id, code, _name, _cost in self.courses}
+        name_of = {employee["id"]: f"{employee['first']} {employee['last']}" for employee in self.employees}
+        courses_taught: dict[int, list[str]] = {}
+        for row in self.tables["cohorts"].rows:
+            course_code = code_of[row[1]]
+            taught = courses_taught.setdefault(row[4], [])
+            if course_code not in taught:
+                taught.append(course_code)
+        slot_id = 0
+        for turn, instructor_id in enumerate(self.instructor_ids):
+            weekday, start_time = OFFICE_HOURS_TIMES[turn % len(OFFICE_HOURS_TIMES)]
+            instructor = name_of[instructor_id]
+            room = instructor.lower().replace(" ", "-")
+            for course_code in sorted(courses_taught.get(instructor_id, []))[:2]:
+                slot_id += 1
+                location = f"https://meet.{EMAIL_DOMAIN}/{room}"
+                office_hours.rows.append((slot_id, instructor, course_code, weekday, start_time, 45, location))
 
 
 TABLE_ORDER = [
@@ -1012,6 +1116,7 @@ TABLE_ORDER = [
     "job_requisitions",
     "students",
     "promo_codes",
+    "tax_rates",
     "cohorts",
     "enrollments",
     "payments",
@@ -1028,6 +1133,7 @@ TABLE_ORDER = [
     "expense_reports",
     "department_budgets",
     "gl_entries",
+    "office_hours",
 ]
 
 
@@ -1081,6 +1187,75 @@ def render_grants() -> str:
     ]
     for user, tables in GRANTS.items():
         lines.append(f"{user} {' '.join(sorted(tables))}")
+    return "\n".join(lines) + "\n"
+
+
+def render_catalog(backoffice: "Backoffice") -> str:
+    """
+    The Catalog of Stackademy's courses, which the enrollment Interview's cart sells from.
+
+    Each course is an item at its catalogue price, in its level's category, with a format to choose and add-ons. It
+    is generated from ``stackademy.sql``, so that the Catalog never disagrees with the course database.
+
+    :param backoffice: The back office, whose courses it lists.
+    :returns: The manifest, as YAML.
+    """
+    descriptions = read_descriptions()
+    level_ids = [level_id for level_id, _name, _description in COURSE_LEVELS]
+    lines = [
+        "# Stackademy's course catalogue, as a Catalog: what the enrollment Interview (data/manifests/website/interviews/stackademy-enrollment.yaml)",
+        "# sells, in its cart step. Generated by scripts/generate_backoffice.py from scripts/stackademy.sql: don't edit it.",
+        "apiVersion: smarter.sh/v1",
+        "kind: Catalog",
+        "metadata:",
+        "  name: stackademy_courses",
+        "  description: Stackademy's 48 courses, each self-paced or in a live cohort, with a certificate exam and mentoring to add.",
+        "  version: 1.0.0",
+        "  tags:",
+        "    - stackademy",
+        "  annotations:",
+        "    smarter.sh/stackademy/owner: Admissions",
+        "    smarter.sh/stackademy/purpose: the courses that students enroll in online",
+        "spec:",
+        "  currency: USD",
+        "  categories:",
+    ]
+    for level_id, name, description in COURSE_LEVELS:
+        lines += [f"    - id: {level_id}", f"      name: {name}", f"      description: {description}"]
+    lines += [
+        "  modifierGroups:",
+        "    - id: format",
+        "      name: Format",
+        "      min: 1",
+        "      max: 1",
+        "      pricing: add",
+        "      options:",
+    ]
+    for option_id, name, price in COURSE_FORMATS:
+        lines += [f"        - id: {option_id}", f"          name: {name}", f'          price: "{price}"']
+    lines += [
+        "    - id: add_ons",
+        "      name: Add-ons",
+        "      min: 0",
+        f"      max: {len(COURSE_ADD_ONS)}",
+        "      pricing: add",
+        "      options:",
+    ]
+    for option_id, name, price in COURSE_ADD_ONS:
+        lines += [f"        - id: {option_id}", f"          name: {name}", f'          price: "{price}"']
+    lines.append("  items:")
+    for _course_id, code, name, cost in backoffice.courses:
+        level = int(code[2]) - 1
+        description = descriptions[code].replace('"', "'")
+        lines += [
+            f"    - id: {code.lower()}",
+            f"      name: {code} {name}",
+            f"      category: {level_ids[level]}",
+            f'      description: "{description}"',
+            f'      price: "{money(cost)}"',
+            "      maxQuantity: 1",
+            "      modifierGroups: [format, add_ons]",
+        ]
     return "\n".join(lines) + "\n"
 
 
@@ -1147,7 +1322,7 @@ def render_owners(backoffice: "Backoffice") -> str:
     ]
     for folder, code, title in DEPARTMENT_FOLDERS:
         for path, owner_title in ((folder, title), (f"{folder}/connections", CREDENTIALS_OWNER)):
-            if path == "departments/it/connections":
+            if path == "data/manifests/departments/it/connections":
                 continue  # IT's own credentials belong to IT's head already.
             lines.append(f"  - path: {path}")
             lines.append(f"    username: {username_of(by_title[owner_title])}")
@@ -1163,7 +1338,13 @@ def main() -> int:
 
     backoffice = Backoffice()
     backoffice.build()
-    outputs = {BACKOFFICE_SQL: render_sql(backoffice), GRANTS_TXT: render_grants(), OWNERS_YAML: render_owners(backoffice), **render_users(backoffice)}
+    outputs = {
+        BACKOFFICE_SQL: render_sql(backoffice),
+        GRANTS_TXT: render_grants(),
+        OWNERS_YAML: render_owners(backoffice),
+        CATALOG_YAML: render_catalog(backoffice),
+        **render_users(backoffice),
+    }
     stale = []
     # a user file of a login that LOGINS no longer has.
     for path in sorted(USERS_DIR.glob("*.yaml")):

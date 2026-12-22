@@ -1,0 +1,42 @@
+# The quote.tool of the enrollment Interview. Smarter sends it the order's record before the student confirms, and
+# adds the charges that it returns, the promo code's discount and the sales tax, to the total that the student confirms.
+apiVersion: smarter.sh/v1
+kind: ApiPlugin
+metadata:
+  name: stackademy_quote_enrollment
+  pluginClass: api
+  description: "Prices a Stackademy enrollment: the promo code's discount, then the sales tax of the billing address."
+  version: 1.0.0
+  tags:
+    - stackademy
+    - enrollment
+  annotations:
+    smarter.sh/stackademy/purpose: the quote of the enrollment Interview
+spec:
+  connection: stackademy_catalog_api
+  apiData:
+    endpoint: /api/v1/demos/stackademy/enrollments/quote/
+    method: POST
+    body: {}
+    # Smarter sends the whole record, every field of it: these two say which enrollment the quote is for.
+    parameters:
+      - name: interview
+        type: string
+        description: The Interview's name, stackademy_enrollment.
+        required: true
+      - name: run
+        type: integer
+        description: The id of the student's run of the Interview.
+        required: true
+  prompt:
+    provider: openai
+    model: gpt-6-luna
+    systemRole: >
+      Only the enrollment Interview calls this tool, with the order's record. Never call it yourself.
+    temperature: 0.2
+    maxTokens: 512
+  selector:
+    # only the enrollment Interview, which names the tool, selects it: no student writes this.
+    directive: search_terms
+    searchTerms:
+      - stackademy_quote_enrollment

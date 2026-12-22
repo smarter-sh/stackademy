@@ -63,7 +63,7 @@ repos:
       - id: check-jsonschema
         require_serial: true
         name: validate Secret manifests
-        files: ^(secrets/.*|departments/[^/]+/connections/.*-password)\.ya?ml$
+        files: ^(data/manifests/(org|website)/secrets/.*|data/manifests/departments/[^/]+/connections/.*-password)\.ya?ml$
         args:
           - --schemafile
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/Secret.schema.json
@@ -71,7 +71,7 @@ repos:
         require_serial: true
         name: validate SqlConnection manifests
         types_or: [file]
-        files: ^(connections/sql/.*|departments/[^/]+/connections/.*-db)\.ya?ml(\.tpl)?$
+        files: ^(data/manifests/website/connections/sql/.*|data/manifests/departments/[^/]+/connections/.*-db)\.ya?ml(\.tpl)?$
         args:
           - --default-filetype
           - yaml
@@ -81,7 +81,7 @@ repos:
         require_serial: true
         name: validate ApiConnection manifests
         types_or: [file]
-        files: ^connections/api/.*\.ya?ml(\.tpl)?$
+        files: ^data/manifests/website/connections/api/.*\.ya?ml(\.tpl)?$
         args:
           - --default-filetype
           - yaml
@@ -90,28 +90,28 @@ repos:
       - id: check-jsonschema
         require_serial: true
         name: validate SqlPlugin manifests
-        files: ^(plugins/sql|departments/[^/]+/plugins)/.*\.ya?ml$
+        files: ^(data/manifests/website/plugins/sql|data/manifests/departments/[^/]+/plugins)/.*\.ya?ml$
         args:
           - --schemafile
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/SqlPlugin.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate ApiPlugin manifests
-        files: ^plugins/api/.*\.ya?ml$
+        files: ^data/manifests/website/plugins/api/.*\.ya?ml$
         args:
           - --schemafile
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/ApiPlugin.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate LLMClient manifests
-        files: ^(departments/[^/]+/)?llm-clients/.*\.ya?ml$
+        files: ^data/manifests/(departments/[^/]+|website)/llm-clients/.*\.ya?ml$
         args:
           - --schemafile
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/LLMClient.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate Interview manifests
-        files: ^interviews/.*\.ya?ml$
+        files: ^data/manifests/website/interviews/.*\.ya?ml$
         args:
           - --schemafile
           # The Interview schema is read from smarter's alpha branch, the one that publishes it until the
@@ -120,35 +120,43 @@ repos:
       - id: check-jsonschema
         require_serial: true
         name: validate Budget manifests
-        files: ^budgets/.*\.ya?ml$
+        files: ^data/manifests/org/budgets/.*\.ya?ml$
         args:
           - --schemafile
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/Budget.schema.json
       - id: check-jsonschema
         require_serial: true
+        name: validate Catalog manifests
+        files: ^data/manifests/website/catalogs/.*\.ya?ml$
+        args:
+          - --schemafile
+          # Read from smarter's alpha branch, as the Interview schema is, until the release that includes Catalogs.
+          - https://raw.githubusercontent.com/smarter-sh/smarter/alpha/smarter/smarter/apps/api/v1/contract/sam/Catalog.schema.json
+      - id: check-jsonschema
+        require_serial: true
         name: validate Guardrail manifests
-        files: ^departments/[^/]+/guardrails/.*\.ya?ml$
+        files: ^data/manifests/departments/[^/]+/guardrails/.*\.ya?ml$
         args:
           - --schemafile
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/Guardrail.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate Orchestrator manifests
-        files: ^departments/[^/]+/orchestrators/.*\.ya?ml$
+        files: ^data/manifests/departments/[^/]+/orchestrators/.*\.ya?ml$
         args:
           - --schemafile
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/Orchestrator.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate Account manifests
-        files: ^org/accounts/.*\.ya?ml$
+        files: ^data/manifests/org/accounts/.*\.ya?ml$
         args:
           - --schemafile
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/Account.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate User manifests
-        files: ^org/users/.*\.ya?ml$
+        files: ^data/manifests/org/users/.*\.ya?ml$
         args:
           - --schemafile
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/User.schema.json

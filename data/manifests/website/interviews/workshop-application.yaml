@@ -1,0 +1,47 @@
+# An application form for a seat in Stackademy's hands-on AI workshop. Each field is checked as the person answers it: an email
+# address, a number in range, a date and a url.
+#
+# Use it in any LLMClient with spec.config.interview: workshop_application. To send the applications to a
+# spreadsheet or a database, add submit.tool with the name of a tool that does.
+# Documentation: https://docs.smarter.sh/smarter-resources/smarter-interview.html
+apiVersion: smarter.sh/v1
+kind: Interview
+metadata:
+  name: workshop_application
+  description: An application form for a seat in Stackademy's hands-on AI workshop, with each answer checked as it is given.
+  version: 1.0.0
+  tags:
+    - stackademy
+    - application
+    - education
+    - form
+  annotations:
+    smarter.sh/interview/audience: workshop applicants
+spec:
+  mode: application
+  steps:
+    - name: full_name
+      type: field
+      prompt: What is your full name?
+    - name: email
+      type: field
+      format: email
+      prompt: What is your email address?
+    - name: years_of_experience
+      type: field
+      format: number
+      minValue: 0
+      maxValue: 60
+      prompt: How many years have you worked with software or data?
+    - name: start_date
+      type: field
+      format: date
+      prompt: From what date could you attend?
+    - name: portfolio
+      type: field
+      format: url
+      required: false
+      prompt: Do you have a portfolio or a GitHub profile? Leave it empty if not.
+    - name: motivation
+      type: text
+      prompt: In a few sentences, what would you like to build with AI?

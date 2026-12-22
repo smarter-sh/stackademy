@@ -1,0 +1,56 @@
+# Online enrollment in Stackademy's courses: an order whose cart sells from the course Catalog
+# (data/manifests/website/catalogs/stackademy-courses.yaml), each course self-paced or in a live cohort, with a
+# certificate exam and mentoring to add.
+#
+# Three tools, each an ApiPlugin that Smarter's demo api answers from the stackademy database:
+# - the promo code field's validator.tool checks the code against promo_codes;
+# - quote.tool prices the order before the student confirms it: the promo code's discount, then the sales tax of the
+#   billing address, from tax_rates;
+# - submit.tool enrolls the student once they confirm, with a confirmation number. Nothing is charged or written.
+#
+# The stackademy_enrollment LLMClient runs it at the start of each new chat, with spec.config.interview.
+# Documentation: https://docs.smarter.sh/smarter-resources/smarter-interview.html
+apiVersion: smarter.sh/v1
+kind: Interview
+metadata:
+  name: stackademy_enrollment
+  description: Online enrollment in Stackademy's courses, with a promo code, a quote with sales tax, and a confirmation number.
+  version: 1.0.0
+  tags:
+    - stackademy
+    - order
+    - enrollment
+  annotations:
+    smarter.sh/interview/audience: students who enroll in courses online
+spec:
+  mode: order
+  order:
+    catalog: stackademy_courses
+  quote:
+    tool: stackademy_quote_enrollment
+  submit:
+    tool: stackademy_submit_enrollment
+  steps:
+    - name: cart
+      type: cart
+      prompt: Which courses would you like to take?
+      instructions: >
+        Ask whether each course is self-paced or in a live cohort, which has an instructor. Mention the certificate
+        exam once, for a student who wants a credential. Recommend no more than three courses at once.
+    - name: full_name
+      type: field
+      prompt: What is your full name, as it should appear on your certificate?
+    - name: email
+      type: field
+      format: email
+      prompt: What email address should we send your course access to?
+    - name: billing_address
+      type: field
+      format: address
+      prompt: What is your billing address? We use it to work out the sales tax.
+    - name: promo_code
+      type: field
+      required: false
+      validator:
+        tool: stackademy_check_promo_code
+      prompt: Do you have a promo code? Type it, or say skip.

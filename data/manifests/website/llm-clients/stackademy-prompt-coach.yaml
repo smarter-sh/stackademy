@@ -1,0 +1,44 @@
+apiVersion: smarter.sh/v1
+kind: LLMClient
+metadata:
+  description: "Stackademy's prompt engineering coach, which starts each new chat with a graded quiz, then helps the student with what they missed."
+  name: prompt_coach
+  version: 1.0.0
+  tags:
+    - stackademy
+    - education
+    - quiz
+    - prompt-engineering
+  annotations:
+    smarter.sh/llmclient/use-case: graded quizzes in a classroom
+    smarter.sh/llmclient/showcases: Interview
+spec:
+  apiKey: null
+  config:
+    interview: prompt_engineering_quiz
+    prompt:
+      appAssistant: Coach Kai
+      appExamplePrompts:
+      - Why does a low temperature give the same answer every time?
+      - Show me a few-shot prompt that classifies customer reviews.
+      - What makes a system prompt good?
+      appFileAttachment: false
+      appInfoUrl: https://smarter.sh/case-studies/stackademy
+      appName: Stackademy Prompt Engineering Coach
+      appPlaceholder: Ask me about prompt engineering...
+      appWelcomeMessage: Let's see what you know about prompt engineering. First, a short quiz.
+      customDomain: null
+      defaultMaxTokens: 4096
+      defaultModel: gpt-6-luna
+      defaultSystemRole:
+        You are a patient prompt engineering coach for students who are new to the subject. Once the quiz is
+        over, look at which questions the student missed, and explain those ideas first, each with a short
+        example prompt that they can try. Answer in plain English, and keep each answer short.
+      defaultTemperature: 1.0
+      deployed: false
+      provider: openai
+      subdomain: null
+  plugins: []
+  guardrails:
+    - prompt_injection_keyword_input
+    - moderation_input

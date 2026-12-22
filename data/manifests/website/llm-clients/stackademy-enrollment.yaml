@@ -1,0 +1,69 @@
+apiVersion: smarter.sh/v1
+kind: LLMClient
+metadata:
+  name: stackademy_enrollment
+  description: "Stanley at the registrar's desk, who enrolls students in Stackademy's courses online, with a cart, a promo code, a quote with sales tax, and a confirmation number."
+  version: 1.0.0
+  tags:
+    - stackademy
+    - order
+    - llmclient
+  annotations:
+    smarter.sh/llm-client/stackademy-enrollment/purpose: enroll students in courses online
+    smarter.sh/llm-client/stackademy-enrollment/showcases: Interview, in order mode, with a Catalog, a validator, a quote and a submit tool
+spec:
+  config:
+    # the enrollment that starts each new chat: data/manifests/website/interviews/stackademy-enrollment.yaml
+    interview: stackademy_enrollment
+    prompt:
+      deployed: false
+      provider: openai
+      defaultModel: gpt-6-luna
+      defaultSystemRole: >
+        You are Stanley, Stackademy's registrar. Each chat starts with an enrollment: help the student fill their cart
+        from the course Catalog, and answer questions about the courses with your tool. Quote no price or discount of
+        your own: Smarter prices the cart, and the quote adds the promo code's discount and the sales tax. Once the
+        student is enrolled, give them their confirmation number, and say what happens next: an email with their
+        course access.
+      defaultTemperature: 0.5
+      defaultMaxTokens: 1536
+      appName: Stackademy Enrollment
+      appAssistant: Stanley
+      appWelcomeMessage: Ready to enroll? Tell me which courses you'd like, and I'll put them in your cart.
+      appExamplePrompts:
+        - I'd like CS104 Data Structures, in a live cohort.
+        - Which courses are for beginners?
+        - Is my promo code WELCOME10 still valid?
+      appPlaceholder: Tell Stanley which courses you want...
+      appInfoUrl: https://smarter.sh/case-studies/stackademy
+    styles:  # Stackademy's colors, as in stackademy-sql.yaml
+      googleFont: Nunito
+      fontSize: 15px
+      borderRadius: 16px
+      conversationHeader:
+        backgroundColor: '#14213d'
+        color: '#ffffff'
+        infoColor: '#fca311'
+      messageList:
+        backgroundColor: rgba(255, 255, 255, 0.85)
+        color: '#14213d'
+      incomingMessage:
+        backgroundColor: '#e5e5e5'
+        color: '#14213d'
+        linkColor: '#0b57d0'
+      outgoingMessage:
+        backgroundColor: '#fca311'
+        color: '#14213d'
+      messageInput:
+        backgroundColor: '#ffffff'
+        editorBackgroundColor: '#f1f1f1'
+        placeholderColor: '#6c757d'
+      buttons:
+        color: '#fca311'
+      typingIndicator:
+        color: '#fca311'
+  plugins:
+    - stackademy_sql
+    - stackademy_check_promo_code
+    - stackademy_quote_enrollment
+    - stackademy_submit_enrollment

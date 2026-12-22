@@ -1,0 +1,42 @@
+# The submit.tool of the enrollment Interview. Smarter sends it the record once the student confirms, and shows them
+# the confirmation number that it returns. It is a demonstration: nothing is charged, reserved or written.
+apiVersion: smarter.sh/v1
+kind: ApiPlugin
+metadata:
+  name: stackademy_submit_enrollment
+  pluginClass: api
+  description: "Enrolls a student, once they confirm: answers with a confirmation number. A demonstration, which writes nothing."
+  version: 1.0.0
+  tags:
+    - stackademy
+    - enrollment
+  annotations:
+    smarter.sh/stackademy/purpose: the submission of the enrollment Interview
+spec:
+  connection: stackademy_catalog_api
+  apiData:
+    endpoint: /api/v1/demos/stackademy/enrollments/
+    method: POST
+    body: {}
+    # Smarter sends the whole record, every field of it: these two say which enrollment the submission is for.
+    parameters:
+      - name: interview
+        type: string
+        description: The Interview's name, stackademy_enrollment.
+        required: true
+      - name: run
+        type: integer
+        description: The id of the student's run of the Interview.
+        required: true
+  prompt:
+    provider: openai
+    model: gpt-6-luna
+    systemRole: >
+      Only the enrollment Interview calls this tool, with the order's record. Never call it yourself.
+    temperature: 0.2
+    maxTokens: 512
+  selector:
+    # only the enrollment Interview, which names the tool, selects it: no student writes this.
+    directive: search_terms
+    searchTerms:
+      - stackademy_submit_enrollment

@@ -5,4 +5,4 @@
 /scripts/
 
 # The tutorials' finished files: their readers build these resources themselves.
-/tutorials/
+/data/manifests/tutorials/

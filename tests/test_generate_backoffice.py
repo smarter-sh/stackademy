@@ -78,6 +78,13 @@ class TestHelpers(unittest.TestCase):
             self.assertTrue(name)
             self.assertGreater(cost, 0)
 
+    def test_read_descriptions(self):
+        """Every course of stackademy.sql has a description, for the Catalog."""
+        descriptions = generator.read_descriptions()
+        self.assertEqual(len(descriptions), 48)
+        for code, description in descriptions.items():
+            self.assertTrue(description, code)
+
     def test_read_courses_refuses_a_short_catalogue(self):
         """A catalogue that lacks courses stops the generator, rather than generating a partial back office."""
         with tempfile.TemporaryDirectory() as folder:
@@ -185,6 +192,72 @@ class TestBackoffice(unittest.TestCase):
             self.assertIn(f'accountNumber: "{account_number}"', owners)
 
 
+class TestOnline(unittest.TestCase):
+    """The data of online enrollment, the instructors' office hours, and the course Catalog."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.backoffice = generator.Backoffice()
+        cls.backoffice.build()
+
+    def test_web_user_reads_no_one_s_records(self):
+        """The demo endpoints' user reads prices, promotions and taxes: no student, payment or employee."""
+        self.assertEqual(sorted(generator.GRANTS["stackademy_web"]), ["courses", "promo_codes", "tax_rates"])
+
+    def test_online_promo_codes_follow_the_back_office_s(self):
+        """The online codes come after the 2025 codes, and one of them has expired, for the validator to refuse."""
+        rows = self.backoffice.tables["promo_codes"].rows
+        codes = [row[0] for row in rows]
+        self.assertEqual(codes[: len(generator.PROMO_CODES)], [code for code, _percent in generator.PROMO_CODES])
+        expired = [row[0] for row in rows if row[3] < datetime.date(2026, 1, 1)]
+        self.assertIn("FALL24", expired)
+        valid = [row[0] for row in rows if row[3] >= datetime.date(2030, 12, 31)]
+        self.assertEqual(valid, ["WELCOME10", "CAREER20"])
+
+    def test_online_data_leaves_the_back_office_unchanged(self):
+        """Building the online data draws no random numbers, so every table before it is what it was."""
+        before = generator.Backoffice()
+        with mock.patch.object(generator.Backoffice, "build_online"):
+            before.build()
+        self.assertEqual(before.rng.random(), self.backoffice.rng.random())
+
+    def test_tax_rates_have_one_rate_per_place(self):
+        """Each country and region has one rate, and a region's name goes with its code."""
+        rows = self.backoffice.tables["tax_rates"].rows
+        places = [(row[0], row[1]) for row in rows]
+        self.assertEqual(len(places), len(set(places)))
+        for country, region, region_name, _tax_name, percent in rows:
+            self.assertEqual(bool(region), bool(region_name), (country, region))
+            self.assertGreater(percent.cents, 0)
+
+    def test_office_hours_are_instructors_courses(self):
+        """Each slot is an instructor's, for a course that the instructor teaches."""
+        code_of = {course_id: code for course_id, code, _name, _cost in self.backoffice.courses}
+        name_of = {employee["id"]: f"{employee['first']} {employee['last']}" for employee in self.backoffice.employees}
+        taught = set()
+        for row in self.backoffice.tables["cohorts"].rows:
+            taught.add((name_of[row[4]], code_of[row[1]]))
+        rows = self.backoffice.tables["office_hours"].rows
+        self.assertTrue(rows)
+        for _slot_id, instructor, course_code, weekday, _start, minutes, location in rows:
+            self.assertIn((instructor, course_code), taught)
+            self.assertIn(weekday, [day for day, _time in generator.OFFICE_HOURS_TIMES])
+            self.assertEqual(minutes, 45)
+            self.assertTrue(location.startswith(f"https://meet.{generator.EMAIL_DOMAIN}/"))
+
+    def test_catalog_lists_every_course(self):
+        """The Catalog sells each of the 48 courses at its catalogue price, in its level's category."""
+        catalog = generator.render_catalog(self.backoffice)
+        self.assertIn("kind: Catalog", catalog)
+        self.assertIn("name: stackademy_courses", catalog)
+        self.assertEqual(catalog.count("    - id: cs"), 48)
+        for _course_id, code, _name, cost in self.backoffice.courses:
+            item = catalog[catalog.index(f"    - id: {code.lower()}\n") :]
+            self.assertIn(f'price: "{generator.money(cost)}"', item.split("\n    - id:")[0])
+        self.assertIn("      category: foundations", catalog)
+        self.assertIn("      category: professional", catalog)
+
+
 class TestMain(unittest.TestCase):
     """The command line: writing the files, and --check."""
 
@@ -207,6 +280,7 @@ class TestMain(unittest.TestCase):
                 self.assertFalse(stale.exists())
                 self.assertEqual(len(list(users_dir.glob("*.yaml"))), len(generator.LOGINS))
                 self.assertTrue((Path(folder) / "backoffice.sql").exists())
+                self.assertTrue((Path(folder) / "stackademy-courses.yaml").exists())
 
                 self.assertEqual(self.run_main("--check"), 0)
 
@@ -233,6 +307,7 @@ class TestMain(unittest.TestCase):
             stack.enter_context(mock.patch.object(generator, "GRANTS_TXT", folder / "backoffice-grants.txt"))
             stack.enter_context(mock.patch.object(generator, "OWNERS_YAML", folder / "owners.yaml"))
             stack.enter_context(mock.patch.object(generator, "USERS_DIR", users_dir))
+            stack.enter_context(mock.patch.object(generator, "CATALOG_YAML", folder / "stackademy-courses.yaml"))
             yield users_dir
 
     def run_main(self, *arguments: str) -> int:

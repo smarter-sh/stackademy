@@ -208,32 +208,26 @@ where git and GitHub come in.
 ## What's in this repository
 
 Each resource is described by a **manifest**: a small YAML text file that says what the resource should be. The
-folders group the manifests by kind:
+folders in `data/manifests/` group the manifests by who they belong to:
 
-| Folder                                               | What's in it                                                                |
-| ---------------------------------------------------- | --------------------------------------------------------------------------- |
-| [`secrets/`](secrets/)                               | The passwords of the course database, the catalogue's API, and demo users    |
-| [`connections/sql/`](connections/sql/)               | How to reach the course database                                            |
-| [`connections/api/`](connections/api/)               | How to reach the course catalogue's API                                     |
-| [`plugins/sql/`](plugins/sql/)                       | The tool that searches the database, and its SQL query                      |
-| [`plugins/api/`](plugins/api/)                       | The tool that searches the API                                              |
-| [`interviews/`](interviews/)                         | The Python placement quiz, which an advisor gives before it recommends      |
-| [`llm-clients/`](llm-clients/)                       | The Stanleys: their model, instructions, quiz, chat text and colors         |
-| [`budgets/`](budgets/)                               | The project's spending limits                                               |
-| [`org/`](org/)                                       | Stackademy's organization: its accounts, and the people who may sign in     |
-| [`departments/`](departments/)                       | Each department's own resources, e.g. its database connection               |
-| [`owners.yaml`](owners.yaml)                         | Which department, and which person, owns each folder of `departments/`      |
-| [`scripts/`](scripts/)                               | Not manifests: the scripts that Smarter runs, e.g. to create the database   |
-| [`tutorials/`](tutorials/)                           | The finished files of the blog's tutorials, which Smarter doesn't load      |
-| [`.smarterignore`](.smarterignore)                   | The files that Smarter never loads: `scripts/` and `tutorials/`             |
-| [`Makefile`](Makefile)                               | Shortcuts for your own computer: `make init`, `make check`, `make database` |
-| [`.github/`](.github/)                               | GitHub's settings for this repository: the automated checks, and Dependabot |
-| [`.pre-commit-config.yaml`](.pre-commit-config.yaml) | The list of automated checks                                                |
+| Folder                                                       | What's in it                                                                                                                  |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| [`data/manifests/org/`](data/manifests/org/)                 | The organization: its accounts, the people who may sign in, the AI budgets, and the demo users' password                      |
+| [`data/manifests/departments/`](data/manifests/departments/) | Each department's own assistants, tools and database connection, in its own account                                           |
+| [`data/manifests/website/`](data/manifests/website/)         | The student website: course advisors, enrollment, office hours, learning paths, and the workshops' quiz, application and poll |
+| [`data/manifests/analytics/`](data/manifests/analytics/)     | The data analyst, which answers business questions with SQL against Stackademy's database                                     |
+| [`data/manifests/tutorials/`](data/manifests/tutorials/)     | The finished files of the blog's tutorials, which Smarter doesn't load                                                        |
+| [`owners.yaml`](owners.yaml)                                 | Which department, and which person, owns each folder of `data/manifests/departments/`                                         |
+| [`scripts/`](scripts/)                                       | Not manifests: the scripts that Smarter runs, e.g. to create the database                                                     |
+| [`.smarterignore`](.smarterignore)                           | The files that Smarter never loads: `scripts/` and `data/manifests/tutorials/`                                                |
+| [`Makefile`](Makefile)                                       | Shortcuts for your own computer: `make init`, `make check`, `make database`                                                   |
+| [`.github/`](.github/)                                       | GitHub's settings for this repository: the automated checks, and Dependabot                                                   |
+| [`.pre-commit-config.yaml`](.pre-commit-config.yaml)         | The list of automated checks                                                                                                  |
 
 > [!NOTE]
 > The course catalogue API isn't in this repository: it comes with every Smarter platform. The course database is,
 > in [`scripts/`](scripts/), and every Smarter platform creates it from there when it's set up. See
-> [The course database](#the-course-database). The passwords in [`secrets/`](secrets/) are public test passwords, which is the only
+> [The course database](#the-course-database). The passwords in [`data/manifests/website/secrets/`](data/manifests/website/secrets/) are public test passwords, which is the only
 > reason they can be here. Never put a real password in a repository. See [Keep secrets secret](#keep-secrets-secret).
 
 ---
@@ -253,7 +247,7 @@ in yours.
    - **Tool Calls** shows the tool call that made the difference: the tool that the model asked for, the values it
      chose (`max_cost: 1000`, `description: AI`), and the courses that came back from Stackademy's database.
    - **Architecture** draws the resources that the assistant is built from, as in the diagram above.
-   - **Manifest** shows the assistant's manifest: the same text as its file in [`llm-clients/`](llm-clients/).
+   - **Manifest** shows the assistant's manifest: the same text as its file in [`data/manifests/website/llm-clients/`](data/manifests/website/llm-clients/).
 
 Now ask something unrelated, such as _"What is the capital of France?"_. Stanley's instructions tell him to stay
 on topic, and he should decline.
@@ -304,7 +298,7 @@ GitHub's website.
 
 ### Look around
 
-- Open any file, e.g. [`llm-clients/stackademy-sql.yaml`](llm-clients/stackademy-sql.yaml), to read it.
+- Open any file, e.g. [`data/manifests/website/llm-clients/stackademy-sql.yaml`](data/manifests/website/llm-clients/stackademy-sql.yaml), to read it.
 - Choose **History** on a file's page to see every change ever made to it. Choose any commit to see exactly what
   it changed: removed lines in red, added lines in green.
 - Choose **Blame** to see, for each line, the last commit that changed it, and so who changed it and why.
@@ -313,7 +307,7 @@ GitHub's website.
 
 Here's the whole review cycle, for a small change to Stanley's welcome message:
 
-1. Open [`llm-clients/stackademy-sql.yaml`](llm-clients/stackademy-sql.yaml) on GitHub, and choose the **pencil
+1. Open [`data/manifests/website/llm-clients/stackademy-sql.yaml`](data/manifests/website/llm-clients/stackademy-sql.yaml) on GitHub, and choose the **pencil
    icon** (_Edit this file_). If you can't edit this repository, GitHub offers to fork it first, which is what you
    want.
 2. Change the line `appWelcomeMessage: Welcome to Stackademy! How can I help you today?`.
@@ -337,7 +331,7 @@ The change is now recorded in the repository. To put it into service, apply the 
 ## How to read a manifest
 
 Every Smarter manifest, of every kind, has the same five sections. Here is the beginning of
-[`llm-clients/stackademy-sql.yaml`](llm-clients/stackademy-sql.yaml):
+[`data/manifests/website/llm-clients/stackademy-sql.yaml`](data/manifests/website/llm-clients/stackademy-sql.yaml):
 
 ```yaml
 apiVersion: smarter.sh/v1
@@ -452,7 +446,7 @@ manifest in the web console.
 
 ## The resources, one by one
 
-### Secrets: [`secrets/`](secrets/)
+### Secrets: [`data/manifests/website/secrets/`](data/manifests/website/secrets/)
 
 ```yaml
 kind: Secret
@@ -475,7 +469,7 @@ password appears in exactly one place, and changing it means changing one Secret
 Their `annotations` record where each password is used, for people who read the file.
 [Secrets on docs.smarter.sh](https://docs.smarter.sh/en/latest/smarter-resources/smarter-secret.html)
 
-### The database connection: [`connections/sql/`](connections/sql/)
+### The database connection: [`data/manifests/website/connections/sql/`](data/manifests/website/connections/sql/)
 
 ```yaml
 kind: SqlConnection
@@ -498,7 +492,7 @@ A SqlConnection says how to reach a database: its type (`dbEngine`), address (`h
 answer. `poolSize` and `maxOverflow` keep a few connections open, so that each question doesn't wait to connect.
 [SqlConnections on docs.smarter.sh](https://docs.smarter.sh/en/latest/smarter-resources/connection/resources/sql.html)
 
-### The API connection: [`connections/api/`](connections/api/)
+### The API connection: [`data/manifests/website/connections/api/`](data/manifests/website/connections/api/)
 
 ```yaml
 kind: ApiConnection
@@ -522,7 +516,7 @@ first, and save the copy with a `.yaml` ending.
 [manifest templates](https://docs.smarter.sh/en/latest/smarter-framework/smarter-manifests/manifest-templates.html)
 on docs.smarter.sh
 
-### The database tool: [`plugins/sql/`](plugins/sql/)
+### The database tool: [`data/manifests/website/plugins/sql/`](data/manifests/website/plugins/sql/)
 
 A SqlPlugin turns a SQL query into a tool that the AI model can call. Its spec has four parts:
 
@@ -566,14 +560,14 @@ descriptions use, so the model can't invent one that matches nothing. Smarter in
 the tool, and `limit` caps the number of rows returned.
 [SqlPlugins on docs.smarter.sh](https://docs.smarter.sh/en/latest/smarter-resources/llmtool/plugin/sql.html)
 
-### The API tool: [`plugins/api/`](plugins/api/)
+### The API tool: [`data/manifests/website/plugins/api/`](data/manifests/website/plugins/api/)
 
 An ApiPlugin is the same idea for a web API. Its `selector`, `prompt` and `connection` work as in the SqlPlugin.
 Its **`apiData`** says which `endpoint` to call, with which `method` (`GET`), which `headers`, and the same two
 **parameters**, which become the API's filters, e.g. `?max_cost=1000&description=AI`.
 [ApiPlugins on docs.smarter.sh](https://docs.smarter.sh/en/latest/smarter-resources/llmtool/plugin/api.html)
 
-### The assistants: [`llm-clients/`](llm-clients/)
+### The assistants: [`data/manifests/website/llm-clients/`](data/manifests/website/llm-clients/)
 
 An LLMClient is the assistant that your users talk to. Its spec has three parts:
 
@@ -597,7 +591,7 @@ An LLMClient is the assistant that your users talk to. Its spec has three parts:
 
 [LLMClients on docs.smarter.sh](https://docs.smarter.sh/en/latest/smarter-resources/smarter-llmclient.html)
 
-### The placement quiz: [`interviews/`](interviews/)
+### The placement quiz: [`data/manifests/website/interviews/`](data/manifests/website/interviews/)
 
 CS104 Data Structures, CS106 Object-Oriented Programming and CS109 Database Systems all require CS102 Programming
 Fundamentals, Stackademy's course on Python. Plenty of students already know that much Python, and ask whether they
@@ -631,7 +625,7 @@ The LLMClient names the quiz in `config.interview`, and once the quiz is over, S
 looks up the courses they're ready for with the same `stackademy_sql` tool as the catalogue advisor, and explains
 what they missed. [Interviews on docs.smarter.sh](https://docs.smarter.sh/en/latest/smarter-resources/smarter-interview.html)
 
-### The budget: [`budgets/`](budgets/)
+### The budget: [`data/manifests/org/budgets/`](data/manifests/org/budgets/)
 
 ```yaml
 kind: Budget
@@ -683,12 +677,12 @@ The web console's **Apply Manifest** page creates a resource from a manifest fil
 **Apply the files in the order of their dependencies**, because a resource can only refer to resources that
 already exist:
 
-1. [`secrets/`](secrets/)
-2. [`connections/sql/`](connections/sql/), and [`connections/api/`](connections/api/) after replacing its
+1. [`data/manifests/website/secrets/`](data/manifests/website/secrets/)
+2. [`data/manifests/website/connections/sql/`](data/manifests/website/connections/sql/), and [`data/manifests/website/connections/api/`](data/manifests/website/connections/api/) after replacing its
    `baseUrl` (see [the API connection](#the-api-connection-connectionsapi))
-3. [`plugins/sql/`](plugins/sql/) and [`plugins/api/`](plugins/api/)
-4. [`llm-clients/`](llm-clients/)
-5. [`budgets/`](budgets/), if you're a Smarter administrator
+3. [`data/manifests/website/plugins/sql/`](data/manifests/website/plugins/sql/) and [`data/manifests/website/plugins/api/`](data/manifests/website/plugins/api/)
+4. [`data/manifests/website/llm-clients/`](data/manifests/website/llm-clients/)
+5. [`data/manifests/org/budgets/`](data/manifests/org/budgets/), if you're a Smarter administrator
 
 ### Change a resource in the console, then save it to GitHub
 
@@ -808,7 +802,7 @@ make        # list the other shortcuts
 
 Stackademy is a company, with departments, and its AI resources belong to the departments that use them. In
 Smarter, each department is an **account**, and the accounts form a tree, as the company does. Each account decides
-who may read its resources. [`org/accounts/`](org/accounts/) declares them:
+who may read its resources. [`data/manifests/org/accounts/`](data/manifests/org/accounts/) declares them:
 
 | Account                   | Number           | Under           | Who may read its resources                             |
 | ------------------------- | ---------------- | --------------- | ------------------------------------------------------ |
@@ -819,24 +813,24 @@ who may read its resources. [`org/accounts/`](org/accounts/) declares them:
 | Stackademy Course Content | `2718-2818-0004` | Stackademy Corp | its members only                                       |
 | Stackademy Admissions     | `2718-2818-0005` | Stackademy Corp | its members only                                       |
 
-[`org/users/`](org/users/) declares ten of its employees, who may sign in, and the accounts that each belongs to.
+[`data/manifests/org/users/`](data/manifests/org/users/) declares ten of its employees, who may sign in, and the accounts that each belongs to.
 Some of them **administer** an account: they manage every resource in it, and only in it. The chief executive is a
 member of every department; the head of IT administers every account, the executives' included, to manage its
 credentials; each department's head administers their department; and a few of their staff are ordinary members. They are fictional,
 the same people as in the back office, and every one of them signs in with the published password
-`stackademy-demo`, the value of the Secret [`stackademy_demo_password`](secrets/stackademy-demo-password.yaml).
+`stackademy-demo`, the value of the Secret [`stackademy_demo_password`](data/manifests/org/secrets/stackademy-demo-password.yaml).
 
-Each department's resources are in its folder of [`departments/`](departments/), and
-[`owners.yaml`](owners.yaml) says who owns each folder: HR's head owns `departments/hr/`, in Stackademy HR, and so
-on, and the executives' folder, `departments/executive/`, belongs to the chief executive, in Stackademy Corp. Each
+Each department's resources are in its folder of [`data/manifests/departments/`](data/manifests/departments/), and
+[`owners.yaml`](owners.yaml) says who owns each folder: HR's head owns `data/manifests/departments/hr/`, in Stackademy HR, and so
+on, and the executives' folder, `data/manifests/departments/executive/`, belongs to the chief executive, in Stackademy Corp. Each
 department's `connections/` folder, its database credentials, belongs to the head of IT, in the department's account. So HR's connection, whose database user may read salaries, is in Stackademy HR, where only
 HR's members may use it, and Stackademy IT shares only what the whole company may use. When Smarter loads this
 repository into a platform, it applies each folder as its owner.
-[`scripts/generate_backoffice.py`](scripts/generate_backoffice.py) writes `org/users/` and `owners.yaml`, from
+[`scripts/generate_backoffice.py`](scripts/generate_backoffice.py) writes `data/manifests/org/users/` and `owners.yaml`, from
 the employees of the back office: change the generator, not the files.
 
 Four departments have an assistant of their own, over their own records in the back office, in their folder's
-`llm-clients/`, with the SQL tools it uses in `plugins/`:
+`data/manifests/website/llm-clients/`, with the SQL tools it uses in `data/manifests/website/plugins/`:
 
 | Assistant | Department     | Answers questions such as                                   | Owned by                    |
 | --------- | -------------- | ----------------------------------------------------------- | --------------------------- |
@@ -847,10 +841,10 @@ Four departments have an assistant of their own, over their own records in the b
 
 Each connects through its department's own connection, so the database itself keeps HR's salaries from Ada, and
 each uses Stackademy IT's PII guardrail, which IT shares with every department. Each has a budget, in
-[`budgets/`](budgets/), of $150 a month and $1,800 in all. Their owners decide whether to publish them, so loading
+[`data/manifests/org/budgets/`](data/manifests/org/budgets/), of $150 a month and $1,800 in all. Their owners decide whether to publish them, so loading
 this repository leaves them undeployed: sign in as a department's head, and try its assistant in the workbench.
 
-The executives have one too: **Atlas**, the Board Pack, in [`departments/executive/`](departments/executive/), which
+The executives have one too: **Atlas**, the Board Pack, in [`data/manifests/departments/executive/`](data/manifests/departments/executive/), which
 only Stackademy Corp's members, the chief executive and the chief financial officer, may use. Ask it to _"Prepare
 the board pack for Q4 2025"_, and it writes one page from all of its tools: the quarter's results, each department's
 spending against budget, headcount and payroll, enrollments, and the courses still in production. It reads the
@@ -859,7 +853,7 @@ student, reaches the board, and the database computes every total, so that the b
 department's own assistant answers its members' questions about individuals.
 
 The quarterly board pack can also come from the departments themselves. The Orchestrator
-[`stackademy_quarterly_board_pack`](departments/executive/orchestrators/stackademy-quarterly-board-pack.yaml) asks
+[`stackademy_quarterly_board_pack`](data/manifests/departments/executive/orchestrators/stackademy-quarterly-board-pack.yaml) asks
 each department's assistant for its part of the board pack, in parallel: each answers from its own records, in its
 own account, through its own database user, and is charged to its own department's budget. Atlas then writes the
 one page from their answers, and checks their totals with its own tools. Only someone who may use every one of those
@@ -955,11 +949,11 @@ includes again what an earlier pattern excluded, and `#` starts a comment. This 
 
 ```text
 /scripts/
-/tutorials/
+/data/manifests/tutorials/
 ```
 
-[`tutorials/`](tutorials/) holds the finished files of the tutorials on [blog.smarter.sh](https://blog.smarter.sh/category/tutorials/),
-such as [Your First AI Application](tutorials/first-ai-application/), in which you build Stanley step by step. A
+[`data/manifests/tutorials/`](data/manifests/tutorials/) holds the finished files of the tutorials on [blog.smarter.sh](https://blog.smarter.sh/category/tutorials/),
+such as [Your First AI Application](data/manifests/tutorials/first-ai-application/), in which you build Stanley step by step. A
 platform that already had those resources would spoil the tutorial, so Smarter skips them. The automated checks still
 validate them, so that the tutorials keep working as Smarter changes.
 

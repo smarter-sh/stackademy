@@ -707,7 +707,34 @@ INSERT INTO `promo_codes` VALUES
 ('EARLYBIRD',15,'2025-01-01','2025-12-31'),
 ('ALUMNI',20,'2025-01-01','2025-12-31'),
 ('SPRING25',10,'2025-01-01','2025-12-31'),
-('TEAM5',25,'2025-01-01','2025-12-31');
+('TEAM5',25,'2025-01-01','2025-12-31'),
+('WELCOME10',10,'2026-01-01','2030-12-31'),
+('CAREER20',20,'2026-01-01','2030-12-31'),
+('FALL24',15,'2024-09-01','2024-12-31');
+
+DROP TABLE IF EXISTS `tax_rates`;
+CREATE TABLE `tax_rates` (
+  `country` char(2) NOT NULL,
+  `region` varchar(8) NOT NULL,
+  `region_name` varchar(64) NOT NULL,
+  `tax_name` varchar(32) NOT NULL,
+  `percent` decimal(5,2) NOT NULL,
+  PRIMARY KEY (`country`, `region`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `tax_rates` VALUES
+('CA','ON','Ontario','HST',13.00),
+('CA','NS','Nova Scotia','HST',14.00),
+('CA','QC','Quebec','GST and QST',14.98),
+('CA','BC','British Columbia','GST',5.00),
+('CA','AB','Alberta','GST',5.00),
+('US','NY','New York','Sales tax',8.88),
+('US','TX','Texas','Sales tax',8.25),
+('US','WA','Washington','Sales tax',10.25),
+('GB','','','VAT',20.00),
+('DE','','','VAT',19.00),
+('FR','','','VAT',20.00),
+('AU','','','GST',10.00),
+('IN','','','GST',18.00);
 
 DROP TABLE IF EXISTS `cohorts`;
 CREATE TABLE `cohorts` (
@@ -7572,6 +7599,46 @@ INSERT INTO `gl_entries` VALUES
 (2501,1146,'2025-12-31','5000',7,'Payroll 12/2025','payroll',111666.62,0.00),
 (2502,1146,'2025-12-31','1000',NULL,'Payroll 12/2025','payroll',0.00,325666.54);
 
+DROP TABLE IF EXISTS `office_hours`;
+CREATE TABLE `office_hours` (
+  `slot_id` int NOT NULL,
+  `instructor` varchar(64) NOT NULL,
+  `course_code` varchar(10) NOT NULL,
+  `weekday` varchar(9) NOT NULL,
+  `start_time` time NOT NULL,
+  `minutes` int NOT NULL,
+  `location` varchar(96) NOT NULL,
+  PRIMARY KEY (`slot_id`),
+  KEY `course_code` (`course_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `office_hours` VALUES
+(1,'Viktor Fairbanks','CS105','Monday','10:00',45,'https://meet.stackademy.example/viktor-fairbanks'),
+(2,'Viktor Fairbanks','CS320','Monday','10:00',45,'https://meet.stackademy.example/viktor-fairbanks'),
+(3,'Priya Eriksen','CS102','Tuesday','14:00',45,'https://meet.stackademy.example/priya-eriksen'),
+(4,'Priya Eriksen','CS204','Tuesday','14:00',45,'https://meet.stackademy.example/priya-eriksen'),
+(5,'Quinn Galloway','CS110','Wednesday','16:00',45,'https://meet.stackademy.example/quinn-galloway'),
+(6,'Quinn Galloway','CS401','Wednesday','16:00',45,'https://meet.stackademy.example/quinn-galloway'),
+(7,'Blake Jaramillo','CS101','Thursday','11:00',45,'https://meet.stackademy.example/blake-jaramillo'),
+(8,'Blake Jaramillo','CS202','Thursday','11:00',45,'https://meet.stackademy.example/blake-jaramillo'),
+(9,'Uma Bellamy','CS104','Friday','15:00',45,'https://meet.stackademy.example/uma-bellamy'),
+(10,'Uma Bellamy','CS207','Friday','15:00',45,'https://meet.stackademy.example/uma-bellamy'),
+(11,'Tomas Fairbanks','CS106','Monday','10:00',45,'https://meet.stackademy.example/tomas-fairbanks'),
+(12,'Tomas Fairbanks','CS205','Monday','10:00',45,'https://meet.stackademy.example/tomas-fairbanks'),
+(13,'Elena Eriksen','CS319','Tuesday','14:00',45,'https://meet.stackademy.example/elena-eriksen'),
+(14,'Elena Eriksen','CS404','Tuesday','14:00',45,'https://meet.stackademy.example/elena-eriksen'),
+(15,'Uma Kowalczyk','CS109','Wednesday','16:00',45,'https://meet.stackademy.example/uma-kowalczyk'),
+(16,'Sienna Eriksen','CS103','Thursday','11:00',45,'https://meet.stackademy.example/sienna-eriksen'),
+(17,'Sienna Eriksen','CS202','Thursday','11:00',45,'https://meet.stackademy.example/sienna-eriksen'),
+(18,'Farid Ivanova','CS103','Friday','15:00',45,'https://meet.stackademy.example/farid-ivanova'),
+(19,'Farid Ivanova','CS208','Friday','15:00',45,'https://meet.stackademy.example/farid-ivanova'),
+(20,'Gwen Abernathy','CS207','Monday','10:00',45,'https://meet.stackademy.example/gwen-abernathy'),
+(21,'Gwen Abernathy','CS402','Monday','10:00',45,'https://meet.stackademy.example/gwen-abernathy'),
+(22,'Hiro Ivanova','CS318','Tuesday','14:00',45,'https://meet.stackademy.example/hiro-ivanova'),
+(23,'Tomas Okonkwo','CS107','Wednesday','16:00',45,'https://meet.stackademy.example/tomas-okonkwo'),
+(24,'Tomas Okonkwo','CS201','Wednesday','16:00',45,'https://meet.stackademy.example/tomas-okonkwo'),
+(25,'Anya Ivanova','CS108','Thursday','11:00',45,'https://meet.stackademy.example/anya-ivanova'),
+(26,'Anya Ivanova','CS301','Thursday','11:00',45,'https://meet.stackademy.example/anya-ivanova');
+
 -- The Board Pack's views: totals only. See BOARD_VIEWS in the generator.
 CREATE OR REPLACE SQL SECURITY DEFINER VIEW `board_headcount` AS
 SELECT d.name AS department, COUNT(e.employee_id) AS headcount, SUM(c.annual_salary) AS annual_payroll
@@ -7623,12 +7690,19 @@ GRANT SELECT ON `stackademy`.`courses` TO 'stackademy_catalog'@'%';
 GRANT SELECT ON `stackademy`.`cohorts` TO 'stackademy_catalog'@'%';
 GRANT SELECT ON `stackademy`.`course_modules` TO 'stackademy_catalog'@'%';
 GRANT SELECT ON `stackademy`.`lessons` TO 'stackademy_catalog'@'%';
+GRANT SELECT ON `stackademy`.`office_hours` TO 'stackademy_catalog'@'%';
 CREATE USER IF NOT EXISTS 'stackademy_catalog_proxy'@'%' IDENTIFIED BY 'stackademy_catalog_proxy';
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'stackademy_catalog_proxy'@'%';
 GRANT SELECT ON `stackademy`.`courses` TO 'stackademy_catalog_proxy'@'%';
 GRANT SELECT ON `stackademy`.`cohorts` TO 'stackademy_catalog_proxy'@'%';
 GRANT SELECT ON `stackademy`.`course_modules` TO 'stackademy_catalog_proxy'@'%';
 GRANT SELECT ON `stackademy`.`lessons` TO 'stackademy_catalog_proxy'@'%';
+GRANT SELECT ON `stackademy`.`office_hours` TO 'stackademy_catalog_proxy'@'%';
+CREATE USER IF NOT EXISTS 'stackademy_web'@'%' IDENTIFIED BY 'stackademy_web';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'stackademy_web'@'%';
+GRANT SELECT ON `stackademy`.`courses` TO 'stackademy_web'@'%';
+GRANT SELECT ON `stackademy`.`promo_codes` TO 'stackademy_web'@'%';
+GRANT SELECT ON `stackademy`.`tax_rates` TO 'stackademy_web'@'%';
 CREATE USER IF NOT EXISTS 'stackademy_hr'@'%' IDENTIFIED BY 'stackademy_hr';
 REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'stackademy_hr'@'%';
 GRANT SELECT ON `stackademy`.`departments` TO 'stackademy_hr'@'%';

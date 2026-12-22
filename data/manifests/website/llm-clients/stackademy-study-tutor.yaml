@@ -1,0 +1,67 @@
+# Stackademy's study tutor, which runs an A/B test of its own system prompt.
+#
+# One answer in five is shown twice, side by side, in random order: once as the tutor's own system prompt writes
+# it, and once as the "socratic" variant writes it, which answers with a question that leads the student to the
+# answer. The student picks the better one, and the conversation continues with it. The LLMClient list's A/B test
+# tab counts the picks, says once there are enough of them whether the variant did better than the control, and
+# shows the settings that would promote it. Smarter never applies them by itself.
+#
+# Side by side needs the feedback buttons, or swipe, with which the student picks an answer.
+#
+# Documentation: https://docs.smarter.sh/smarter-resources/smarter-llmclient.html (A/B Testing)
+apiVersion: smarter.sh/v1
+kind: LLMClient
+metadata:
+  description: "Stackademy's study tutor, which tests, side by side, whether students prefer answers that lead them to the answer with a question."
+  name: study_tutor
+  version: 1.0.0
+  tags:
+    - stackademy
+    - education
+    - experiment
+  annotations:
+    smarter.sh/llmclient/use-case: tutoring
+    smarter.sh/llmclient/showcases: A/B testing
+spec:
+  apiKey: null
+  config:
+    feedback:
+      buttons: true
+      swipe: true
+    experiment:
+      name: socratic
+      mode: sideBySide
+      sideBySide:
+        percent: 20
+      variants:
+        - name: socratic
+          prompt:
+            defaultSystemRole:
+              You are a patient study tutor for Stackademy's computer science students. When a student asks how to solve a problem,
+              don't give the answer at once. Ask one short question that points to the next step, and give the
+              answer only when the student asks for it again.
+    prompt:
+      appAssistant: Theo
+      appExamplePrompts:
+      - Why is looking up a key in a hash table faster than searching a list?
+      - What does a JOIN do in SQL?
+      - What's the difference between a list and a tuple in Python?
+      appFileAttachment: false
+      appInfoUrl: https://smarter.sh/case-studies/stackademy
+      appName: Stackademy Study Tutor
+      appPlaceholder: Ask about your homework...
+      appWelcomeMessage: Hi! What are you studying today?
+      customDomain: null
+      defaultMaxTokens: 2048
+      defaultModel: gpt-6-luna
+      defaultSystemRole:
+        You are a patient study tutor for Stackademy's computer science students. Explain each answer step by step, in plain
+        language, and end with a one-sentence summary.
+      defaultTemperature: 1.0
+      deployed: false
+      provider: openai
+      subdomain: null
+  plugins: []
+  guardrails:
+    - prompt_injection_keyword_input
+    - moderation_input

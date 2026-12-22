@@ -1,0 +1,41 @@
+apiVersion: smarter.sh/v1
+kind: LLMClient
+metadata:
+  description: "Stackademy's learning path advisor, which asks a few questions, then recommends courses that it looks up in Stackademy's catalogue."
+  name: learning_path_advisor
+  version: 2.0.0
+  tags:
+    - stackademy
+    - education
+    - survey
+  annotations:
+    smarter.sh/llmclient/use-case: a survey whose choices a tool supplies
+    smarter.sh/llmclient/showcases: Interview, in survey mode, with generated steps and a SqlPlugin
+spec:
+  config:
+    # the survey that starts each new chat: data/manifests/website/interviews/learning-path-survey.yaml
+    interview: learning_path_survey
+    prompt:
+      appAssistant: Sage
+      appExamplePrompts:
+        - What should I take after CS104?
+        - Which AI courses are for beginners?
+        - How much would the whole path cost?
+      appInfoUrl: https://smarter.sh/case-studies/stackademy
+      appName: Stackademy Learning Path Advisor
+      appPlaceholder: What would you like to learn?
+      appWelcomeMessage: Tell me a little about yourself, and I'll suggest a path through Stackademy's courses.
+      defaultMaxTokens: 4096
+      defaultModel: gpt-6-luna
+      defaultSystemRole: >
+        You are Stackademy's learning path advisor. Recommend only courses that the stackademy_sql tool returned in
+        this conversation, each with its code, name and price, and respect each course's prerequisite. Suggest one
+        next step at a time, and say why it suits the student.
+      defaultTemperature: 1.0
+      deployed: false
+      provider: openai
+  plugins:
+    - stackademy_sql
+  guardrails:
+    - prompt_injection_keyword_input
+    - fabricated_citation_output

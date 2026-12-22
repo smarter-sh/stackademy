@@ -1,0 +1,31 @@
+# A one-question poll that lets a Stackademy class vote on the next workshop's topic. Each signed-in person, and each
+# anonymous chat session, votes once, and sees the totals after voting.
+#
+# Use it in any LLMClient with spec.config.interview: next_workshop_poll.
+# Documentation: https://docs.smarter.sh/smarter-resources/smarter-interview.html
+apiVersion: smarter.sh/v1
+kind: Interview
+metadata:
+  name: next_workshop_poll
+  description: Lets a Stackademy class vote on the topic of its next AI workshop.
+  version: 1.0.0
+  tags:
+    - stackademy
+    - poll
+    - education
+  annotations:
+    smarter.sh/interview/audience: students
+spec:
+  mode: poll
+  poll:
+    showResults: afterVote
+    anonymous: true
+  steps:
+    - name: topic
+      type: multipleChoice
+      prompt: What should our next workshop cover?
+      options:
+        - Tool calling over private data
+        - Retrieval-augmented generation
+        - Guardrails and AI safety
+        - MCP servers

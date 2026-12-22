@@ -1,0 +1,25 @@
+apiVersion: smarter.sh/v1
+kind: SqlConnection
+metadata:
+  description: Read-only connection to the prices, promo codes and sales taxes of the stackademy database at smarter-mariadb:3306, for online enrollment
+  name: stackademy_web_db
+  tags:
+    - stackademy
+    - sql
+  annotations:
+    smarter.sh/stackademy/owner: Stackademy IT
+    smarter.sh/stackademy/purpose: the promo code check and the quote of the enrollment Interview, which Smarter's demo api answers
+  version: 1.0.0
+spec:
+  connection:
+    authenticationMethod: tcpip
+    database: stackademy
+    dbEngine: django.db.backends.mysql
+    username: stackademy_web
+    hostname: smarter-mariadb
+    maxOverflow: 10
+    password: stackademy_web_db_password # the name of a Secret, not the password itself
+    poolSize: 5
+    port: 3306
+    timeout: 30
+    useSsl: false

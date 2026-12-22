@@ -1,0 +1,50 @@
+# Books a session in a Stackademy instructor's office hours. When the student reaches the time step, the LLM looks up
+# the sessions of their course with the stackademy_office_hours plugin, from the office_hours table of Stackademy's
+# database, and offers them; the student picks one, and leaves an email address for the invitation.
+#
+# Its generated step needs an LLMClient with the stackademy_office_hours plugin, as the office_hours LLMClient has.
+# To book the time in a real calendar, add submit.tool with the name of a tool that does, e.g. a calendar MCP
+# server's.
+# Documentation: https://docs.smarter.sh/smarter-resources/smarter-interview.html
+apiVersion: smarter.sh/v1
+kind: Interview
+metadata:
+  name: office_hours_booking
+  description: Books a session in a Stackademy instructor's office hours, at a time that the LLM looks up in Stackademy's database.
+  version: 2.0.0
+  tags:
+    - stackademy
+    - booking
+    - education
+  annotations:
+    smarter.sh/interview/tools: stackademy_office_hours
+spec:
+  mode: booking
+  steps:
+    - name: course
+      type: field
+      pattern: "^[Cc][Ss][1-4][0-9][0-9]$"
+      prompt: Which course is it for? Give its code, e.g. CS104.
+    - name: topic
+      type: multipleChoice
+      prompt: What would you like help with?
+      options:
+        - An assignment
+        - A topic from class
+        - My project
+        - Something else
+    - name: slot
+      type: multipleChoice
+      prompt: When would you like to meet?
+      options:
+        - Monday at 10:00
+        - Wednesday at 16:00
+      generate:
+        instructions: >
+          Look up the office hours of the student's course with the stackademy_office_hours tool, and offer each
+          session that it returns, with its day, time and instructor. If the course has none, offer the sessions of
+          any instructor on Monday.
+    - name: email
+      type: field
+      format: email
+      prompt: Where should we send the invitation?

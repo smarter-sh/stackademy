@@ -1,0 +1,41 @@
+apiVersion: smarter.sh/v1
+kind: LLMClient
+metadata:
+  description: "Stackademy's office hours desk, which books a session with an instructor at a time that it looks up in Stackademy's database."
+  name: office_hours
+  version: 2.0.0
+  tags:
+    - stackademy
+    - education
+    - booking
+  annotations:
+    smarter.sh/llmclient/use-case: booking a time that a tool looks up
+    smarter.sh/llmclient/showcases: Interview, in booking mode, with a generated step and a SqlPlugin
+spec:
+  config:
+    # the booking that starts each new chat: data/manifests/website/interviews/office-hours-booking.yaml
+    interview: office_hours_booking
+    prompt:
+      appAssistant: Otto
+      appExamplePrompts:
+        - Who holds office hours for CS104?
+        - Which sessions are on Tuesday?
+        - What should I bring to my session?
+      appInfoUrl: https://smarter.sh/case-studies/stackademy
+      appName: Stackademy Office Hours
+      appPlaceholder: Ask about office hours...
+      appWelcomeMessage: Let's book you a session with one of Stackademy's instructors.
+      defaultMaxTokens: 2048
+      defaultModel: gpt-6-luna
+      defaultSystemRole: >
+        You are Stackademy's office hours desk. Answer questions about office hours only from what the
+        stackademy_office_hours tool returns, and never offer a time that it doesn't list. Each session is online, at
+        the link that the tool gives.
+      defaultTemperature: 1.0
+      deployed: false
+      provider: openai
+  plugins:
+    - stackademy_office_hours
+  guardrails:
+    - prompt_injection_keyword_input
+    - moderation_input

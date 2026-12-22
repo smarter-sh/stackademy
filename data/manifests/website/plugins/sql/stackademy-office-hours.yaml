@@ -1,0 +1,62 @@
+# The instructors' weekly office hours, from the office_hours table of Stackademy's database, which the
+# office_hours LLMClient and its office_hours_booking Interview look up. It replaces example-manifests' static
+# office_hours_calendar, whose times were written into its manifest.
+apiVersion: smarter.sh/v1
+kind: SqlPlugin
+metadata:
+  description: Stackademy's office hours, each instructor's weekly session for a course that they teach, by course and by day.
+  name: stackademy_office_hours
+  pluginClass: sql
+  version: 1.0.0
+  tags:
+    - stackademy
+    - sql
+    - booking
+  annotations:
+    smarter.sh/stackademy/purpose: the times that the office_hours_booking Interview offers
+spec:
+  selector:
+    directive: search_terms
+    searchTerms:
+      - office hours
+      - instructor
+      - session
+      - book
+  prompt:
+    provider: openai
+    systemRole: >
+      You are Stackademy's office hours desk. Offer only the sessions that the tool returns, each with its day, time,
+      instructor and course.
+    model: gpt-6-luna
+    temperature: 0.5
+    maxTokens: 1024
+  connection: stackademy_catalog_db
+  sqlData:
+    limit: 20
+    sqlQuery: SELECT o.weekday, o.start_time, o.minutes, o.instructor, o.course_code, c.course_name, o.location
+      FROM office_hours o
+      JOIN courses c ON c.course_code = o.course_code
+      WHERE (o.course_code = {course_code} OR {course_code} IS NULL)
+        AND (o.weekday = {weekday} OR {weekday} IS NULL)
+      ORDER BY FIELD(o.weekday, 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'), o.start_time;
+    parameters:
+      - description: A course's code, e.g. CS104, for the sessions of that course only.
+        enum: null
+        name: course_code
+        required: false
+        type: string
+      - description: A day of the week, for the sessions on that day only.
+        enum:
+          - Monday
+          - Tuesday
+          - Wednesday
+          - Thursday
+          - Friday
+        name: weekday
+        required: false
+        type: string
+    testValues:
+      - name: course_code
+        value: CS105
+      - name: weekday
+        value: Monday

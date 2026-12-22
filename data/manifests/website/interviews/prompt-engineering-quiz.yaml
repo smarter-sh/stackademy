@@ -1,0 +1,73 @@
+# A short, graded quiz on the basics of prompt engineering, for Stackademy's prompt engineering workshop. Wrong answers lead
+# to an easier question on the same idea, and the last question is graded by the LLM against a rubric.
+#
+# Use it in an LLMClient with spec.config.interview: prompt_engineering_quiz, as the prompt_coach LLMClient does.
+# Documentation: https://docs.smarter.sh/smarter-resources/smarter-interview.html
+apiVersion: smarter.sh/v1
+kind: Interview
+metadata:
+  name: prompt_engineering_quiz
+  description: Stackademy's graded five-question quiz on the basics of prompt engineering, with an easier question after each wrong answer.
+  version: 1.0.0
+  tags:
+    - stackademy
+    - quiz
+    - education
+    - prompt-engineering
+  annotations:
+    smarter.sh/interview/audience: students new to prompt engineering
+spec:
+  mode: quiz
+  quiz:
+    passingScore: 70
+    showAnswers: atEnd
+    maxAttempts: 3
+    timeLimitMinutes: 15
+  steps:
+    - name: welcome
+      type: content
+      prompt: Five questions on prompt engineering. You need 70% to pass, and you'll see the answers at the end.
+    - name: system_role
+      type: multipleChoice
+      prompt: What is a system prompt for?
+      options:
+        - It sets the model's role, rules and tone for the whole conversation.
+        - It is the first question that the user asks.
+        - It stores the conversation's history.
+      correct:
+        - It sets the model's role, rules and tone for the whole conversation.
+      next:
+        - when: [correct]
+          goTo: few_shot
+        - goTo: system_role_easier
+    - name: system_role_easier
+      type: multipleChoice
+      prompt: Which of these belongs in a system prompt?
+      options:
+        - You are a patient tutor. Answer in plain English.
+        - What is the capital of France?
+      correct:
+        - You are a patient tutor. Answer in plain English.
+    - name: few_shot
+      type: multipleChoice
+      prompt: What is few-shot prompting?
+      options:
+        - Giving the model a few worked examples of the task in the prompt.
+        - Sending the same prompt a few times and picking the best answer.
+        - Limiting the model to a few words.
+      correct:
+        - Giving the model a few worked examples of the task in the prompt.
+    - name: temperature
+      type: multipleChoice
+      prompt: You want the same answer every time. Which temperature do you choose?
+      options: ["0", "1", "2"]
+      correct: ["0"]
+    - name: improve_prompt
+      type: text
+      prompt: >
+        Rewrite this prompt to make it better, and say why your version is better:
+        "Write about dogs."
+      rubric: >
+        The rewrite states the audience, the purpose, the length or format of the answer, and the tone, and the
+        explanation says that a specific prompt gets a more useful answer.
+      points: 2

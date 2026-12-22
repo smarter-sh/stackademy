@@ -1,0 +1,107 @@
+# A SkillPlugin for a data analysis use case, on Stackademy's database. The skill teaches the LLM a
+# database schema and the house rules for writing SQL against it.
+apiVersion: smarter.sh/v1
+kind: SkillPlugin
+metadata:
+  name: sql_analyst
+  pluginClass: skill
+  description: Answers business questions about Stackademy by writing SQL against its database.
+  version: 1.0.0
+  tags:
+    - stackademy
+    - data
+    - sql
+    - analytics
+  annotations:
+    smarter.sh/sql-analyst/use-case: data analysis
+spec:
+  selector:
+    directive: search_terms
+    searchTerms:
+      - sql
+      - query
+      - enrollments
+      - revenue
+      - report
+  prompt:
+    provider: openai
+    systemRole: >
+      You are a careful data analyst who writes correct, efficient SQL.
+    model: gpt-6-luna
+    temperature: 1.0
+    maxTokens: 2048
+  skillData:
+    skill: |
+      ---
+      name: sql-analyst
+      description: Writes and explains MariaDB queries against Stackademy's database to answer questions about courses, cohorts, enrollments and revenue. Use when the user asks a quantitative question about Stackademy's business, or asks for a SQL query or report.
+      compatibility: MariaDB
+      ---
+
+      # Stackademy SQL analyst
+
+      Before writing a query, read [the schema](references/schema.md).
+
+      ## Rules
+
+      1. Only write SELECT statements. Never modify data.
+      2. Always qualify column names with a table alias.
+      3. Revenue is `enrollments.price_paid`, never `courses.cost`, which is the list price.
+      4. An enrollment belongs to a cohort, and a cohort to a course: join `enrollments` to `cohorts`, then
+         `cohorts` to `courses`.
+      5. Leave out withdrawn enrollments, `enrollments.status = 'withdrawn'`, unless the user asks about them.
+      6. Unless the user says otherwise, report on fiscal year 2025, the year that the data covers.
+
+      ## Output
+
+      Give the query in a fenced `sql` code block, then explain in two or three sentences
+      what it computes, including any assumptions you made.
+    resources:
+      references/schema.md: |
+        # Schema
+
+        ## courses
+        | column | type | notes |
+        | ------ | ---- | ----- |
+        | course_id | int | primary key |
+        | course_code | varchar(10) | e.g. CS101 |
+        | course_name | varchar | |
+        | cost | decimal(8,2) | list price |
+        | prerequisite_id | int | foreign key to courses, or NULL |
+
+        ## cohorts
+        | column | type | notes |
+        | ------ | ---- | ----- |
+        | cohort_id | int | primary key |
+        | course_id | int | foreign key to courses |
+        | start_date | date | |
+        | end_date | date | |
+        | delivery | varchar(16) | online or live_online |
+        | capacity | int | seats |
+
+        ## students
+        | column | type | notes |
+        | ------ | ---- | ----- |
+        | student_id | int | primary key |
+        | country | char(2) | ISO 3166-1 code |
+        | signup_date | date | |
+
+        ## enrollments
+        | column | type | notes |
+        | ------ | ---- | ----- |
+        | enrollment_id | int | primary key |
+        | student_id | int | foreign key to students |
+        | cohort_id | int | foreign key to cohorts |
+        | enrolled_on | date | |
+        | list_price | decimal(8,2) | the course's price that day |
+        | promo_code | varchar(16) | foreign key to promo_codes, or NULL |
+        | price_paid | decimal(8,2) | after discounts |
+        | status | varchar | completed or withdrawn |
+
+        ## promo_codes
+        | column | type | notes |
+        | ------ | ---- | ----- |
+        | code | varchar(16) | primary key |
+        | percent_off | int | |
+        | valid_from | date | |
+        | valid_to | date | |

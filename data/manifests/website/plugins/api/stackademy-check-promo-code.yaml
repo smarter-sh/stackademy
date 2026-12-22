@@ -1,0 +1,43 @@
+# The validator.tool of the enrollment Interview's promo code field
+# (data/manifests/website/interviews/stackademy-enrollment.yaml). Smarter's demo api answers it from the
+# promo_codes table: valid, invalid (expired, not started, or unknown), or suggestions for a code that is nearly one.
+apiVersion: smarter.sh/v1
+kind: ApiPlugin
+metadata:
+  name: stackademy_check_promo_code
+  pluginClass: api
+  description: Checks a Stackademy promo code, and says whether it is valid today, has expired, or is nearly another code.
+  version: 1.0.0
+  tags:
+    - stackademy
+    - enrollment
+  annotations:
+    smarter.sh/stackademy/purpose: the validator of the enrollment Interview's promo code
+spec:
+  connection: stackademy_catalog_api
+  apiData:
+    endpoint: /api/v1/demos/stackademy/promo-codes/check/
+    method: POST
+    body: {}
+    parameters:
+      - name: answer
+        type: string
+        description: The promo code, as the student wrote it, e.g. WELCOME10.
+        required: true
+    testValues:
+      - name: answer
+        value: WELCOME10
+  prompt:
+    provider: openai
+    model: gpt-6-luna
+    systemRole: >
+      You check Stackademy's promo codes. Answer with what the tool says: never promise a discount that it didn't
+      confirm.
+    temperature: 0.2
+    maxTokens: 512
+  selector:
+    directive: search_terms
+    searchTerms:
+      - promo code
+      - discount code
+      - coupon
