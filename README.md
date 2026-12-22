@@ -217,6 +217,7 @@ folders in `data/manifests/` group the manifests by who they belong to:
 | [`data/manifests/website/`](data/manifests/website/)         | The student website: course advisors, enrollment, office hours, learning paths, and the workshops' quiz, application and poll |
 | [`data/manifests/analytics/`](data/manifests/analytics/)     | The data analyst, which answers business questions with SQL against Stackademy's database                                     |
 | [`data/manifests/tutorials/`](data/manifests/tutorials/)     | The finished files of the blog's tutorials, which Smarter doesn't load                                                        |
+| [`data/files/`](data/files/)                                 | The course files: a syllabus of each course, and cheat sheets, for a file library. `scripts/generate_files.py` makes them     |
 | [`owners.yaml`](owners.yaml)                                 | Which department, and which person, owns each folder of `data/manifests/departments/`                                         |
 | [`scripts/`](scripts/)                                       | Not manifests: the scripts that Smarter runs, e.g. to create the database                                                     |
 | [`.smarterignore`](.smarterignore)                           | The files that Smarter never loads: `scripts/` and `data/manifests/tutorials/`                                                |

@@ -119,6 +119,15 @@ repos:
           - https://raw.githubusercontent.com/smarter-sh/smarter/alpha/smarter/smarter/apps/api/v1/contract/sam/Interview.schema.json
       - id: check-jsonschema
         require_serial: true
+        name: validate FileLibraryPlugin manifests
+        files: ^data/manifests/website/plugins/files/.*\.ya?ml$
+        args:
+          - --schemafile
+          # The FileLibraryPlugin schema is read from smarter's alpha branch, the one that publishes it until the
+          # platform release that includes the platform source. Then this url changes to main, as the other kinds' do.
+          - https://raw.githubusercontent.com/smarter-sh/smarter/alpha/smarter/smarter/apps/api/v1/contract/sam/FileLibraryPlugin.schema.json
+      - id: check-jsonschema
+        require_serial: true
         name: validate Budget manifests
         files: ^data/manifests/org/budgets/.*\.ya?ml$
         args:

@@ -61,7 +61,8 @@ spec:
       deployed: false
       provider: openai
       subdomain: null
-  plugins: []
+  plugins:
+    - stackademy_course_files
   guardrails:
     - prompt_injection_keyword_input
     - moderation_input

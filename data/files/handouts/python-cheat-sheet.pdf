@@ -1,0 +1,104 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [7 0 R 9 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Title (Python Cheat Sheet) /Author (Stackademy) >>
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 2702 >>
+stream
+BT /F2 18 Tf 54 712 Td (Python Cheat Sheet) Tj ET
+BT /F1 8.5 Tf 54 700 Td (Stackademy handout. stackademy.example) Tj ET
+BT /F1 10.5 Tf 54 686 Td () Tj ET
+BT /F1 10.5 Tf 54 672 Td (For CS102 Programming Fundamentals, and every course that writes Python.) Tj ET
+BT /F2 12 Tf 54 646 Td (Values) Tj ET
+BT /F3 9.5 Tf 54 633.5 Td (n = 42) Tj ET
+BT /F3 9.5 Tf 54 621.0 Td (price = 19.99) Tj ET
+BT /F3 9.5 Tf 54 608.5 Td (name = "Ada") Tj ET
+BT /F3 9.5 Tf 54 596.0 Td (done = False) Tj ET
+BT /F3 9.5 Tf 54 583.5 Td (nothing = None) Tj ET
+BT /F2 12 Tf 54 557.5 Td (Collections) Tj ET
+BT /F3 9.5 Tf 54 545.0 Td (courses = ['CS101', 'CS102']        # list: ordered, changeable) Tj ET
+BT /F3 9.5 Tf 54 532.5 Td (courses.append\('CS201'\)) Tj ET
+BT /F3 9.5 Tf 54 520.0 Td (point = \(3, 4\)                      # tuple: ordered, fixed) Tj ET
+BT /F3 9.5 Tf 54 507.5 Td (prices = {'CS101': 500}             # dict: key -> value) Tj ET
+BT /F3 9.5 Tf 54 495.0 Td (prices.get\('CS999', 0\)              # 0 when the key is missing) Tj ET
+BT /F3 9.5 Tf 54 482.5 Td (codes = {'CS101', 'CS102'}          # set: no duplicates) Tj ET
+BT /F2 12 Tf 54 456.5 Td (Control flow) Tj ET
+BT /F3 9.5 Tf 54 444.0 Td (if score >= 90:) Tj ET
+BT /F3 9.5 Tf 54 431.5 Td (    grade = 'A') Tj ET
+BT /F3 9.5 Tf 54 419.0 Td (elif score >= 80:) Tj ET
+BT /F3 9.5 Tf 54 406.5 Td (    grade = 'B') Tj ET
+BT /F3 9.5 Tf 54 394.0 Td (else:) Tj ET
+BT /F3 9.5 Tf 54 381.5 Td (    grade = 'C') Tj ET
+BT /F3 9.5 Tf 54 369.0 Td () Tj ET
+BT /F3 9.5 Tf 54 356.5 Td (for code in courses:) Tj ET
+BT /F3 9.5 Tf 54 344.0 Td (    print\(code\)) Tj ET
+BT /F3 9.5 Tf 54 331.5 Td () Tj ET
+BT /F3 9.5 Tf 54 319.0 Td (while attempts < 3:) Tj ET
+BT /F3 9.5 Tf 54 306.5 Td (    attempts += 1) Tj ET
+BT /F2 12 Tf 54 280.5 Td (Functions) Tj ET
+BT /F3 9.5 Tf 54 268.0 Td (def total\(prices, tax=0.05\):) Tj ET
+BT /F3 9.5 Tf 54 255.5 Td (    """Return the sum of the prices, with tax.""") Tj ET
+BT /F3 9.5 Tf 54 243.0 Td (    subtotal = sum\(prices\)) Tj ET
+BT /F3 9.5 Tf 54 230.5 Td (    return subtotal * \(1 + tax\)) Tj ET
+BT /F3 9.5 Tf 54 218.0 Td () Tj ET
+BT /F3 9.5 Tf 54 205.5 Td (total\([500, 650]\)                   # 1207.5) Tj ET
+BT /F2 12 Tf 54 179.5 Td (Files and errors) Tj ET
+BT /F3 9.5 Tf 54 167.0 Td (with open\('grades.csv', encoding='utf-8'\) as file:) Tj ET
+BT /F3 9.5 Tf 54 154.5 Td (    for line in file:) Tj ET
+BT /F3 9.5 Tf 54 142.0 Td (        print\(line.strip\(\)\)) Tj ET
+BT /F3 9.5 Tf 54 129.5 Td () Tj ET
+BT /F3 9.5 Tf 54 117.0 Td (try:) Tj ET
+BT /F3 9.5 Tf 54 104.5 Td (    seats = int\(text\)) Tj ET
+BT /F3 9.5 Tf 54 92.0 Td (except ValueError:) Tj ET
+BT /F3 9.5 Tf 54 79.5 Td (    seats = 0) Tj ET
+BT /F1 8 Tf 54 30 Td (Page 1 of 2) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 260 >>
+stream
+BT /F2 12 Tf 54 718 Td (Comprehensions) Tj ET
+BT /F3 9.5 Tf 54 705.5 Td (squares = [n * n for n in range\(5\)]  # [0, 1, 4, 9, 16]) Tj ET
+BT /F3 9.5 Tf 54 693.0 Td (cheap = [c for c in courses if prices[c] < 600]) Tj ET
+BT /F1 8 Tf 54 30 Td (Page 2 of 2) Tj ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000000320 00000 n 
+0000000415 00000 n 
+0000000485 00000 n 
+0000000631 00000 n 
+0000003385 00000 n 
+0000003532 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R /Info 6 0 R >>
+startxref
+3844
+%%EOF

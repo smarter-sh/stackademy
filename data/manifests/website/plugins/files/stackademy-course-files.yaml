@@ -1,0 +1,53 @@
+# Stackademy's course files: a syllabus for each course in the catalogue, and the Python, SQL and Git cheat sheets,
+# which the study_tutor LLMClient links to when a student asks for them.
+#
+# The files are in this repository's data/files/, which scripts/generate_files.py writes. A platform operator copies
+# them into the stackademy/ folder of the platform's own S3 bucket:
+#
+#   aws s3 sync data/files/ s3://<the platform's bucket>/stackademy/
+#
+# The platform source reads that folder with the platform's own credentials, so this plugin needs no bucket, IAM role
+# or external id of its own, and runs on every Smarter platform.
+#
+# Documentation: https://docs.smarter.sh/smarter-resources/llmtool/plugin/file-library.html
+apiVersion: smarter.sh/v1
+kind: FileLibraryPlugin
+metadata:
+  description: Stackademy's course syllabi and cheat sheets, as PDFs, from the platform's own bucket.
+  name: stackademy_course_files
+  pluginClass: filelibrary
+  version: 1.0.0
+  tags:
+    - stackademy
+    - filelibrary
+    - education
+  annotations:
+    smarter.sh/stackademy/purpose: the syllabi and cheat sheets that the study_tutor LLMClient links to
+spec:
+  selector:
+    directive: search_terms
+    searchTerms:
+      - syllabus
+      - syllabi
+      - course outline
+      - cheat sheet
+      - handout
+      - pdf
+  prompt:
+    provider: openai
+    systemRole: >
+      You are Stackademy's course librarian. When a student asks for a course's syllabus or a cheat sheet, find it
+      with the tool, pass the course code or the subject as words, and link to each file that the tool returns.
+    model: gpt-6-luna
+    temperature: 0.5
+    maxTokens: 1024
+  fileLibraryData:
+    source:
+      platform:
+        prefix: stackademy/
+    selection: mostOpened
+    filters:
+      extensions:
+        - pdf
+    limit: 5
+    cacheTtl: 3600

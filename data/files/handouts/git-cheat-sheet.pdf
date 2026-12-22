@@ -1,0 +1,70 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [7 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Title (Git Cheat Sheet) /Author (Stackademy) >>
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 1997 >>
+stream
+BT /F2 18 Tf 54 712 Td (Git Cheat Sheet) Tj ET
+BT /F1 8.5 Tf 54 700 Td (Stackademy handout. stackademy.example) Tj ET
+BT /F1 10.5 Tf 54 686 Td () Tj ET
+BT /F1 10.5 Tf 54 672 Td (For CS110 Software Engineering, and every course with a project: keep your work in a) Tj ET
+BT /F1 10.5 Tf 54 658 Td (repository from day one.) Tj ET
+BT /F2 12 Tf 54 632 Td (Start) Tj ET
+BT /F3 9.5 Tf 54 619.5 Td (git clone https://github.com/<you>/<project>.git) Tj ET
+BT /F3 9.5 Tf 54 607.0 Td (git init                         # or make a new repository here) Tj ET
+BT /F3 9.5 Tf 54 594.5 Td (git status                       # what changed, what is staged) Tj ET
+BT /F2 12 Tf 54 568.5 Td (Save your work) Tj ET
+BT /F3 9.5 Tf 54 556.0 Td (git add grades.py                # stage a file) Tj ET
+BT /F3 9.5 Tf 54 543.5 Td (git commit -m "Add the grade calculator") Tj ET
+BT /F3 9.5 Tf 54 531.0 Td (git log --oneline                # the history, one line each) Tj ET
+BT /F3 9.5 Tf 54 518.5 Td (git diff                         # what changed and is not staged) Tj ET
+BT /F2 12 Tf 54 492.5 Td (Branches) Tj ET
+BT /F3 9.5 Tf 54 480.0 Td (git switch -c fix-rounding       # a new branch, and switch to it) Tj ET
+BT /F3 9.5 Tf 54 467.5 Td (git switch main) Tj ET
+BT /F3 9.5 Tf 54 455.0 Td (git merge fix-rounding) Tj ET
+BT /F3 9.5 Tf 54 442.5 Td (git branch -d fix-rounding       # delete it once merged) Tj ET
+BT /F2 12 Tf 54 416.5 Td (Share) Tj ET
+BT /F3 9.5 Tf 54 404.0 Td (git push -u origin fix-rounding  # the first push of a branch) Tj ET
+BT /F3 9.5 Tf 54 391.5 Td (git pull                         # fetch and merge others' work) Tj ET
+BT /F2 12 Tf 54 365.5 Td (Undo) Tj ET
+BT /F3 9.5 Tf 54 353.0 Td (git restore grades.py            # drop unstaged changes to a file) Tj ET
+BT /F3 9.5 Tf 54 340.5 Td (git restore --staged grades.py   # unstage it, keeping the changes) Tj ET
+BT /F3 9.5 Tf 54 328.0 Td (git revert <commit>              # a new commit that undoes one) Tj ET
+BT /F1 8 Tf 54 30 Td (Page 1 of 1) Tj ET
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000000409 00000 n 
+0000000476 00000 n 
+0000000622 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R /Info 6 0 R >>
+startxref
+2671
+%%EOF
