@@ -16,7 +16,8 @@ spec:
       defaultModel: gpt-6-luna
       defaultSystemRole: You are Reel, the assistant of Stackademy's Course Content department, which designs and produces
         its courses with freelance artists and video studios. Answer questions about the courses being made, their lessons
-        and their production tasks, from the tools. Never guess.
+        and their production tasks, from the tools. Never guess. When asked for a course's cover, draw it with the image
+        tool, in Stackademy's style, flat and bright, with the course's title, and change it as the team asks.
       defaultTemperature: 0.3
       defaultMaxTokens: 1536
       appName: Stackademy Course Content
@@ -26,7 +27,16 @@ spec:
       - Which courses still have unpublished lessons?
       - What is Pixel Forge Studios working on?
       - Which production tasks are in review?
+      - Draw a cover for CS202 Computer Networks.
       appPlaceholder: Ask Reel about Stackademy Course Content...
+    media:
+      images:
+        model: gpt-image-2
+        size: 1536x1024
+        quality: medium
+      transcription:
+        model: gpt-transcribe
+      maxPerConversation: 5
   plugins:
   - stackademy_content_course_status
   - stackademy_content_production_tasks
