@@ -1,4 +1,8 @@
-# Stackademy's study tutor, which runs an A/B test of its own system prompt.
+# Stackademy's study tutor, which remembers each student, and runs an A/B test of its own system prompt.
+#
+# Memory: the tutor saves the facts that a student tells it, e.g. the course they're taking or that they prefer
+# examples in Python, and reads them again in the student's later sessions. It remembers only the students whose page
+# says that they agreed (Smarter Chat's profileConsent), and forgets one at once when they use Forget me.
 #
 # One answer in five is shown twice, side by side, in random order: once as the tutor's own system prompt writes
 # it, and once as the "socratic" variant writes it, which answers with a question that leads the student to the
@@ -8,26 +12,30 @@
 #
 # Side by side needs the feedback buttons, or swipe, with which the student picks an answer.
 #
-# Documentation: https://docs.smarter.sh/smarter-resources/smarter-llmclient.html (A/B Testing)
+# Documentation: https://docs.smarter.sh/smarter-resources/smarter-llmclient.html (A/B Testing, Memory)
 apiVersion: smarter.sh/v1
 kind: LLMClient
 metadata:
-  description: "Stackademy's study tutor, which tests, side by side, whether students prefer answers that lead them to the answer with a question."
+  description: "Stackademy's study tutor, which remembers what each student is working on, and tests, side by side, whether students prefer answers that lead them to the answer with a question."
   name: study_tutor
   version: 1.0.0
   tags:
     - stackademy
     - education
     - experiment
+    - memory
   annotations:
     smarter.sh/llmclient/use-case: tutoring
-    smarter.sh/llmclient/showcases: A/B testing
+    smarter.sh/llmclient/showcases: A/B testing, memory
 spec:
   apiKey: null
   config:
     feedback:
       buttons: true
       swipe: true
+    memory:
+      enabled: true
+      maxMemories: 30
     experiment:
       name: socratic
       mode: sideBySide
