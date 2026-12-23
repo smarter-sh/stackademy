@@ -9,7 +9,11 @@
 # SMARTER_SUBSYSTEM_SLACK_ACTION_CHANNELS. Every Smarter platform loads this repository, so this example sends email
 # only.
 #
-# Documentation: https://docs.smarter.sh/smarter-resources/smarter-llmclient.html (Actions)
+# Agents: when a student doesn't know which course to take, Stanley asks Sage, the learning path advisor, with the
+# tool smarter_agent_learning_path_advisor. Sage reads only Stanley's question, answers it from the course catalogue,
+# and Stanley passes the advice on. A chat asks Sage at most three times.
+#
+# Documentation: https://docs.smarter.sh/smarter-resources/smarter-llmclient.html (Actions, Asking Other LLMClients)
 apiVersion: smarter.sh/v1
 kind: LLMClient
 metadata:
@@ -20,10 +24,11 @@ metadata:
     - stackademy
     - order
     - actions
+    - agents
     - llmclient
   annotations:
     smarter.sh/llm-client/stackademy-enrollment/purpose: enroll students in courses online
-    smarter.sh/llm-client/stackademy-enrollment/showcases: Interview, in order mode, with a Catalog, a validator, a quote and a submit tool; an email action
+    smarter.sh/llm-client/stackademy-enrollment/showcases: Interview, in order mode, with a Catalog, a validator, a quote and a submit tool; an email action; another LLMClient asked as a tool
 spec:
   config:
     # the enrollment that starts each new chat: data/manifests/website/interviews/stackademy-enrollment.yaml
@@ -35,6 +40,12 @@ spec:
           - registrar@example.com
         subjectPrefix: "[Stackademy Enrollment]"
       maxPerConversation: 2
+    # the LLMClients that Stanley may ask, each as a tool of its own
+    agents:
+      llmClients:
+        - name: learning_path_advisor
+          description: Recommends which Stackademy course a student should take next, from the course catalogue.
+      maxPerConversation: 3
     prompt:
       deployed: false
       provider: openai
@@ -46,7 +57,9 @@ spec:
         student is enrolled, give them their confirmation number, and say what happens next: an email with their
         course access. When the student needs something that the enrollment can't do, such as a seat in a full
         cohort, a refund or a callback, email the registrar with smarter_action_send_email: say who the student is, what
-        they need, and how to reach them, and tell the student that the registrar will be in touch.
+        they need, and how to reach them, and tell the student that the registrar will be in touch. When a student
+        doesn't know which course to take, ask the learning path advisor with smarter_agent_learning_path_advisor:
+        say what the student knows and wants to learn, and pass its advice on.
       defaultTemperature: 0.5
       defaultMaxTokens: 1536
       appName: Stackademy Enrollment
