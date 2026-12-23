@@ -1,3 +1,15 @@
+# Stackademy's online enrollment, which also tells the registrar about whatever the cart can't do.
+#
+# Actions: when a student needs a person, e.g. a seat in a full cohort, a refund or a callback, Stanley emails the
+# registrar with smarter_action_send_email. He writes the subject and the text; the manifest decides where the email
+# goes, so a student can't talk him into emailing anybody else. Each email passes the LLMClient's Guardrails first,
+# and a chat sends at most two.
+#
+# Posting to Slack works the same way, with actions.slack.channel, once the platform's operator lists the channel in
+# SMARTER_SUBSYSTEM_SLACK_ACTION_CHANNELS. Every Smarter platform loads this repository, so this example sends email
+# only.
+#
+# Documentation: https://docs.smarter.sh/smarter-resources/smarter-llmclient.html (Actions)
 apiVersion: smarter.sh/v1
 kind: LLMClient
 metadata:
@@ -7,14 +19,22 @@ metadata:
   tags:
     - stackademy
     - order
+    - actions
     - llmclient
   annotations:
     smarter.sh/llm-client/stackademy-enrollment/purpose: enroll students in courses online
-    smarter.sh/llm-client/stackademy-enrollment/showcases: Interview, in order mode, with a Catalog, a validator, a quote and a submit tool
+    smarter.sh/llm-client/stackademy-enrollment/showcases: Interview, in order mode, with a Catalog, a validator, a quote and a submit tool; an email action
 spec:
   config:
     # the enrollment that starts each new chat: data/manifests/website/interviews/stackademy-enrollment.yaml
     interview: stackademy_enrollment
+    # the registrar's address, the only one that Stanley's emails go to
+    actions:
+      email:
+        to:
+          - registrar@example.com
+        subjectPrefix: "[Stackademy Enrollment]"
+      maxPerConversation: 2
     prompt:
       deployed: false
       provider: openai
@@ -24,7 +44,9 @@ spec:
         from the course Catalog, and answer questions about the courses with your tool. Quote no price or discount of
         your own: Smarter prices the cart, and the quote adds the promo code's discount and the sales tax. Once the
         student is enrolled, give them their confirmation number, and say what happens next: an email with their
-        course access.
+        course access. When the student needs something that the enrollment can't do, such as a seat in a full
+        cohort, a refund or a callback, email the registrar with smarter_action_send_email: say who the student is, what
+        they need, and how to reach them, and tell the student that the registrar will be in touch.
       defaultTemperature: 0.5
       defaultMaxTokens: 1536
       appName: Stackademy Enrollment
