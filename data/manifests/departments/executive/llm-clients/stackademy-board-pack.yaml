@@ -9,6 +9,7 @@ metadata:
   - executive
   - llmclient
 spec:
+  sharing: shared # visible to the members of its account, and of the accounts that it shares with
   config:
     prompt:
       deployed: false

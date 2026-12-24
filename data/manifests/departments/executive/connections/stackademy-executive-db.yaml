@@ -13,6 +13,7 @@ metadata:
     - executive
     - sql
 spec:
+  sharing: shared # visible to the members of its account, and of the accounts that it shares with
   connection:
     authenticationMethod: tcpip
     database: stackademy
