@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------------
-# Creates Stackademy's database, stackademy: its course catalogue, from stackademy.sql, and its back
-# office, the tables of its HR, Admissions, Accounting and Course Content departments, from
-# backoffice.sql, which scripts/generate_backoffice.py generates.
+# Creates Stackademy's database, stackademy: its course catalogue, from data/stackademy.sql, and its
+# back office, the tables of its HR, Admissions, Accounting and Course Content departments, from
+# data/backoffice.sql, which scripts/generate_backoffice.py generates.
 #
 # The database was called smarter_test_db, with the users smarter_test_user and
 # smarter_test_proxy_user. Smarter 0.46.0 moved every account's Stackademy plugins to
@@ -11,7 +11,7 @@
 #
 # The script creates the database, its tables and their rows, and a read-only user for
 # each department, whose password is its name, and who may read only its department's
-# tables, as backoffice-grants.txt lists them. It replaces the database if it already
+# tables, as data/backoffice-grants.txt lists them. It replaces the database if it already
 # exists, so running it again resets it. Then it checks the result: the courses, that the
 # general ledger balances, and that each user may read its tables and nothing else.
 #
@@ -41,8 +41,10 @@
 set -euo pipefail
 
 SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SQL_FILES=("$SCRIPTS_DIR/stackademy.sql" "$SCRIPTS_DIR/backoffice.sql")
-GRANTS_FILE="$SCRIPTS_DIR/backoffice-grants.txt"
+# the SQL that creates the database, and each user's tables, in the repository's data/ folder.
+DATA_DIR="$(cd "$SCRIPTS_DIR/../data" && pwd)"
+SQL_FILES=("$DATA_DIR/stackademy.sql" "$DATA_DIR/backoffice.sql")
+GRANTS_FILE="$DATA_DIR/backoffice-grants.txt"
 DATABASE="stackademy"
 # the course database's former name, and its users, which the script drops.
 RETIRED_DATABASE="smarter_test_db"

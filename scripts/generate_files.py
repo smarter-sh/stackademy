@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Generate Stackademy's course files: a syllabus for each course, and three cheat sheets, as PDFs in ``data/files/``.
+Generate Stackademy's course files: a syllabus for each course, and three cheat sheets, as PDFs in ``media/``.
 
-They are the documents of Stackademy's file library. An operator uploads ``data/files/`` to the ``stackademy/``
+They are the documents of Stackademy's file library. An operator uploads ``media/`` to the ``stackademy/``
 folder of a bucket, and a FileLibraryPlugin lets an LLMClient show them: the syllabus of a course that a student
-asks about, or a cheat sheet. Each syllabus is built from the catalogue (``scripts/stackademy.sql``) and the back
-office (``scripts/backoffice.sql``): the course's description, price and prerequisite, its modules and lessons, and
+asks about, or a cheat sheet. Each syllabus is built from the catalogue (``data/stackademy.sql``) and the back
+office (``data/backoffice.sql``): the course's description, price and prerequisite, its modules and lessons, and
 its office hours. Every run writes the same bytes, so a file changes only when its course does.
 
 The PDFs are written with the standard library alone: plain text, in the PDF format's built-in fonts.
@@ -19,9 +19,11 @@ import textwrap
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-CATALOGUE_SQL = HERE / "stackademy.sql"
-BACKOFFICE_SQL = HERE / "backoffice.sql"
-FILES_DIR = HERE.parent / "data" / "files"
+DATA_DIR = HERE.parent / "data"
+"""The SQL that creates the course database, which the course files are made from."""
+CATALOGUE_SQL = DATA_DIR / "stackademy.sql"
+BACKOFFICE_SQL = DATA_DIR / "backoffice.sql"
+FILES_DIR = HERE.parent / "media"
 """Where the files are written. Its folders are those of the ``stackademy/`` folder of the bucket."""
 
 SITE = "stackademy.example"
@@ -469,7 +471,7 @@ def pdf_document(lines: list[tuple[str, str]], title: str) -> bytes:
 # ------------------------------------------------------------------------------------------------------------
 def documents() -> dict[str, bytes]:
     """
-    Return every file of the library, by its path in ``data/files/``.
+    Return every file of the library, by its path in ``media/``.
 
     :returns: The PDFs.
     """
@@ -484,7 +486,7 @@ def documents() -> dict[str, bytes]:
 
 def main() -> int:
     """
-    Write the files into ``data/files/``, replacing the PDFs that are there.
+    Write the files into ``media/``, replacing the PDFs that are there.
 
     :returns: The exit code.
     """

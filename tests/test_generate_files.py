@@ -136,7 +136,7 @@ class TestMain(unittest.TestCase):
     def test_main(self):
         """It writes every file, and removes a PDF that is no longer generated."""
         with tempfile.TemporaryDirectory() as directory:
-            files_dir = Path(directory) / "data" / "files"
+            files_dir = Path(directory) / "media"
             stale = files_dir / "syllabi" / "CS000-retired.pdf"
             stale.parent.mkdir(parents=True)
             stale.write_bytes(b"old")

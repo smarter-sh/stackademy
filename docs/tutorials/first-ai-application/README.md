@@ -15,4 +15,4 @@ A tutorial on [blog.smarter.sh](https://blog.smarter.sh/category/tutorials/): yo
 
 The parts build on each other: Part 4's `course-advisor.yaml` lists the tools of Parts 3 and 4, and so on. Apply a part's files only after the parts before it.
 
-Stackademy is a fictional online code academy. Its course database and course catalogue api come with every Smarter platform, so the tutorial works on a platform on your own computer. See the [repository's README](../../README.md).
+Stackademy is a fictional online code academy. Its course database and course catalogue api come with every Smarter platform, so the tutorial works on a platform on your own computer. See the [repository's README](../../../README.md).

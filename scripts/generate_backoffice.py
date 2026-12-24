@@ -2,13 +2,13 @@
 """
 Generate Stackademy's back office: the tables of its HR, Admissions, Accounting and Course Content departments.
 
-Stackademy's course catalogue, in ``stackademy.sql``, is what students see. Its back office is what its employees
+Stackademy's course catalogue, in ``data/stackademy.sql``, is what students see. Its back office is what its employees
 work with, and what the department assistants in this repository answer from: who works where and for how much,
 who enrolled and paid, what the company spent, and which lessons are still being made. This script writes it as
-``backoffice.sql``, which ``create-course-database.sh`` loads after ``stackademy.sql``, and the read-only database
-user of each department, with the tables that it may read, as ``backoffice-grants.txt``, which the same script
-checks, the User manifests of the employees who may sign in, in ``data/manifests/org/users/``, and the course Catalog that the
-enrollment Interview sells from, in ``data/manifests/website/catalogs/``.
+``data/backoffice.sql``, which ``create-course-database.sh`` loads after ``stackademy.sql``, and the read-only database
+user of each department, with the tables that it may read, as ``data/backoffice-grants.txt``, which the same script
+checks, the User manifests of the employees who may sign in, in ``src/core/users/``, and the course Catalog that the
+enrollment Interview sells from, in ``src/frontoffice/catalogs/``.
 
 Everything is fictional, and generated, not typed. It covers one fiscal year, 2025, and is the same every time:
 the random numbers come from a fixed seed, so a question such as "What was the tuition revenue in Q3?" has the same
@@ -17,7 +17,7 @@ changing it, and commit both files:
 
 .. code-block:: console
 
-    python3 scripts/generate_backoffice.py            # write backoffice.sql, backoffice-grants.txt, data/manifests/org/users/
+    python3 scripts/generate_backoffice.py            # write data/, src/core/users/ and the Catalog
     python3 scripts/generate_backoffice.py --check    # fail if either is out of date, as the checks do
 
 It uses only Python's standard library.
@@ -33,12 +33,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-CATALOGUE_SQL = HERE / "stackademy.sql"
-BACKOFFICE_SQL = HERE / "backoffice.sql"
-GRANTS_TXT = HERE / "backoffice-grants.txt"
-USERS_DIR = HERE.parent / "data" / "manifests" / "org" / "users"
+DATA_DIR = HERE.parent / "data"
+"""The SQL that creates the course database: its catalogue, its back office, and its users' grants."""
+CATALOGUE_SQL = DATA_DIR / "stackademy.sql"
+BACKOFFICE_SQL = DATA_DIR / "backoffice.sql"
+GRANTS_TXT = DATA_DIR / "backoffice-grants.txt"
+USERS_DIR = HERE.parent / "src" / "core" / "users"
 """The User manifests of the employees who may sign in, which this script writes too."""
-CATALOG_YAML = HERE.parent / "data" / "manifests" / "website" / "catalogs" / "stackademy-courses.yaml"
+CATALOG_YAML = HERE.parent / "src" / "frontoffice" / "catalogs" / "stackademy-courses.yaml"
 """The Catalog of the courses that the enrollment Interview sells, which this script writes too."""
 
 DATABASE = "stackademy"
@@ -321,10 +323,10 @@ ACCOUNT_NUMBERS = {
     "CONT": "2718-2818-0004",
     "ADM": "2718-2818-0005",
 }
-"""Stackademy's accounts, by department, as data/manifests/org/accounts declares them."""
+"""Stackademy's accounts, by department, as src/core/accounts declares them."""
 
 DEMO_PASSWORD_SECRET = "stackademy_demo_password"
-"""The Secret, in data/manifests/website/secrets/, whose published value is every demonstration user's password."""
+"""The Secret, in src/frontoffice/secrets/, whose published value is every demonstration user's password."""
 
 LOGINS = [
     # (title, [(account, whether they administer it)]): the employees who may sign in, the first of each title.
@@ -346,12 +348,12 @@ OWNERS_YAML = HERE.parent / "owners.yaml"
 
 DEPARTMENT_FOLDERS = [
     # (folder, account, the title of the employee who owns it)
-    ("data/manifests/departments/executive", "CORP", "Chief Executive Officer"),
-    ("data/manifests/departments/it", "IT", "Head of IT"),
-    ("data/manifests/departments/hr", "HR", "HR Director"),
-    ("data/manifests/departments/accounting", "FIN", "Chief Financial Officer"),
-    ("data/manifests/departments/content", "CONT", "Head of Course Content"),
-    ("data/manifests/departments/admissions", "ADM", "Admissions Director"),
+    ("src/backoffice/executive", "CORP", "Chief Executive Officer"),
+    ("src/backoffice/it", "IT", "Head of IT"),
+    ("src/backoffice/hr", "HR", "HR Director"),
+    ("src/backoffice/accounting", "FIN", "Chief Financial Officer"),
+    ("src/backoffice/content", "CONT", "Head of Course Content"),
+    ("src/backoffice/admissions", "ADM", "Admissions Director"),
 ]
 CREDENTIALS_OWNER = "Head of IT"
 """The title of the employee who owns every department's credentials, in its connections/ subfolder."""
@@ -1203,8 +1205,8 @@ def render_catalog(backoffice: "Backoffice") -> str:
     descriptions = read_descriptions()
     level_ids = [level_id for level_id, _name, _description in COURSE_LEVELS]
     lines = [
-        "# Stackademy's course catalogue, as a Catalog: what the enrollment Interview (data/manifests/website/interviews/stackademy-enrollment.yaml)",
-        "# sells, in its cart step. Generated by scripts/generate_backoffice.py from scripts/stackademy.sql: don't edit it.",
+        "# Stackademy's course catalogue, as a Catalog: what the enrollment Interview (src/frontoffice/interviews/stackademy-enrollment.yaml)",
+        "# sells, in its cart step. Generated by scripts/generate_backoffice.py from data/stackademy.sql: don't edit it.",
         "apiVersion: smarter.sh/v1",
         "kind: Catalog",
         "metadata:",
@@ -1322,7 +1324,7 @@ def render_owners(backoffice: "Backoffice") -> str:
     ]
     for folder, code, title in DEPARTMENT_FOLDERS:
         for path, owner_title in ((folder, title), (f"{folder}/connections", CREDENTIALS_OWNER)):
-            if path == "data/manifests/departments/it/connections":
+            if path == "src/backoffice/it/connections":
                 continue  # IT's own credentials belong to IT's head already.
             lines.append(f"  - path: {path}")
             lines.append(f"    username: {username_of(by_title[owner_title])}")

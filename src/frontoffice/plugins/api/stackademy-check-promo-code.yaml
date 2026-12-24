@@ -1,5 +1,5 @@
 # The validator.tool of the enrollment Interview's promo code field
-# (data/manifests/website/interviews/stackademy-enrollment.yaml). Smarter's demo api answers it from the
+# (src/frontoffice/interviews/stackademy-enrollment.yaml). Smarter's demo api answers it from the
 # promo_codes table: valid, invalid (expired, not started, or unknown), or suggestions for a code that is nearly one.
 apiVersion: smarter.sh/v1
 kind: ApiPlugin

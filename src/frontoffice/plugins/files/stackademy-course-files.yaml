@@ -1,10 +1,10 @@
 # Stackademy's course files: a syllabus for each course in the catalogue, and the Python, SQL and Git cheat sheets,
 # which the study_tutor LLMClient links to when a student asks for them.
 #
-# The files are in this repository's data/files/, which scripts/generate_files.py writes. A platform operator copies
+# The files are in this repository's media/, which scripts/generate_files.py writes. A platform operator copies
 # them into the stackademy/ folder of the platform's own S3 bucket:
 #
-#   aws s3 sync data/files/ s3://<the platform's bucket>/stackademy/
+#   aws s3 sync media/ s3://<the platform's bucket>/stackademy/
 #
 # The platform source reads that folder with the platform's own credentials, so this plugin needs no bucket, IAM role
 # or external id of its own, and runs on every Smarter platform.

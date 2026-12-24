@@ -13,7 +13,7 @@ metadata:
     smarter.sh/llmclient/showcases: Interview, in booking mode, with a generated step and a SqlPlugin
 spec:
   config:
-    # the booking that starts each new chat: data/manifests/website/interviews/office-hours-booking.yaml
+    # the booking that starts each new chat: src/frontoffice/interviews/office-hours-booking.yaml
     interview: office_hours_booking
     prompt:
       appAssistant: Otto

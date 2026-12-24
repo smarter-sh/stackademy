@@ -31,7 +31,7 @@ metadata:
     smarter.sh/llm-client/stackademy-enrollment/showcases: Interview, in order mode, with a Catalog, a validator, a quote and a submit tool; an email action; another LLMClient asked as a tool
 spec:
   config:
-    # the enrollment that starts each new chat: data/manifests/website/interviews/stackademy-enrollment.yaml
+    # the enrollment that starts each new chat: src/frontoffice/interviews/stackademy-enrollment.yaml
     interview: stackademy_enrollment
     # the registrar's address, the only one that Stanley's emails go to
     actions:

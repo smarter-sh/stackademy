@@ -5,9 +5,10 @@ Each manifest is sent to the platform's ``/api/v1/cli/validate/`` endpoint, whic
 of its kind, as ``apply`` does first, without applying anything. There is one test per manifest.
 
 The manifests are found as a platform finds them when it loads this repository: every ``*.yaml``, ``*.yml`` and
-``*.yaml.tpl`` file whose ``apiVersion`` starts with ``smarter.sh/``, outside hidden folders, ``scripts/``,
-``tests/`` and ``venv/``, and also those that ``.smarterignore`` keeps a platform from applying, e.g. the tutorials',
-so that they keep working as Smarter changes. Templates are filled in with the scheme and host of the platform that
+``*.yaml.tpl`` file whose ``apiVersion`` starts with ``smarter.sh/``, outside hidden folders and the folders that
+hold no manifests (``data/``, ``media/``, ``scripts/``, ``skills/``, ``tests/`` and ``venv/``), and also those that
+``.smarterignore`` keeps a platform from applying, e.g. the tutorials' in ``docs/``, so that they keep working as
+Smarter changes. Templates are filled in with the scheme and host of the platform that
 validates them.
 
 Run it with ``make test``, or ``venv/bin/python -m unittest discover -s tests -v``. It needs:
@@ -26,7 +27,7 @@ from urllib.parse import urlsplit
 from smarter import Smarter, SmarterError
 
 ROOT = Path(__file__).resolve().parent.parent
-SKIPPED_FOLDERS = {"scripts", "tests", "venv"}
+SKIPPED_FOLDERS = {"data", "media", "scripts", "skills", "tests", "venv"}
 MANIFEST_SUFFIXES = (".yaml", ".yml", ".yaml.tpl")
 API_VERSION = re.compile(r"""^apiVersion:\s*["']?smarter\.sh/""", re.MULTILINE)
 

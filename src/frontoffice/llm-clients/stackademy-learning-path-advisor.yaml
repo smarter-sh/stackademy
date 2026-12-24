@@ -13,7 +13,7 @@ metadata:
     smarter.sh/llmclient/showcases: Interview, in survey mode, with generated steps and a SqlPlugin
 spec:
   config:
-    # the survey that starts each new chat: data/manifests/website/interviews/learning-path-survey.yaml
+    # the survey that starts each new chat: src/frontoffice/interviews/learning-path-survey.yaml
     interview: learning_path_survey
     prompt:
       appAssistant: Sage

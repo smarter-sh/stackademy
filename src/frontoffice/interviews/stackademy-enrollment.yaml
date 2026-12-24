@@ -1,5 +1,5 @@
 # Online enrollment in Stackademy's courses: an order whose cart sells from the course Catalog
-# (data/manifests/website/catalogs/stackademy-courses.yaml), each course self-paced or in a live cohort, with a
+# (src/frontoffice/catalogs/stackademy-courses.yaml), each course self-paced or in a live cohort, with a
 # certificate exam and mentoring to add.
 #
 # Three tools, each an ApiPlugin that Smarter's demo api answers from the stackademy database:

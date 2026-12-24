@@ -6,6 +6,6 @@ scripts:
     stage: pre
     description: >-
       Create the course database, stackademy, and its read-only users, which the SqlConnection in
-      data/manifests/website/connections/sql/ connects to. Before the manifests, so that the database exists when the SqlConnection is
+      src/frontoffice/connections/sql/ connects to. Before the manifests, so that the database exists when the SqlConnection is
       applied.
     timeout: 300
