@@ -51,7 +51,7 @@ repos:
       - id: shellcheck
 
   # Each manifest must match the JSON Schema of its kind. The Smarter platform publishes them, in
-  # https://github.com/smarter-sh/smarter/tree/main/smarter/smarter/apps/api/v1/contract/sam
+  # https://github.com/smarter-sh/smarter/tree/main/smarter/smarter/apps/backoffice/api/v1/contract/sam
   # Each folder holds manifests of one kind, except a department's connections/, whose Secret and SqlConnection
   # are told apart by their file names: *-password.yaml and *-db.yaml.
   # require_serial: pre-commit otherwise splits a hook's files into batches that run in parallel processes, and
@@ -66,7 +66,7 @@ repos:
         files: ^(src/(core|frontoffice)/secrets/.*|src/backoffice/[^/]+/connections/.*-password)\.ya?ml$
         args:
           - --schemafile
-          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/Secret.schema.json
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Secret.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate SqlConnection manifests
@@ -76,7 +76,7 @@ repos:
           - --default-filetype
           - yaml
           - --schemafile
-          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/SqlConnection.schema.json
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/SqlConnection.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate ApiConnection manifests
@@ -86,86 +86,81 @@ repos:
           - --default-filetype
           - yaml
           - --schemafile
-          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/ApiConnection.schema.json
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/ApiConnection.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate SqlPlugin manifests
         files: ^(src/frontoffice/plugins/sql|src/backoffice/[^/]+/plugins)/[^/]+\.ya?ml$
         args:
           - --schemafile
-          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/SqlPlugin.schema.json
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/SqlPlugin.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate ApiPlugin manifests
         files: ^src/frontoffice/plugins/api/.*\.ya?ml$
         args:
           - --schemafile
-          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/ApiPlugin.schema.json
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/ApiPlugin.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate LLMClient manifests
         files: ^src/(backoffice/[^/]+|frontoffice)/llm-clients/.*\.ya?ml$
         args:
           - --schemafile
-          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/LLMClient.schema.json
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/LLMClient.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate Interview manifests
         files: ^src/frontoffice/interviews/.*\.ya?ml$
         args:
           - --schemafile
-          # The Interview schema is read from smarter's alpha branch, the one that publishes it until the
-          # platform release that includes Interviews. Then this url changes to main, as the other kinds' do.
-          - https://raw.githubusercontent.com/smarter-sh/smarter/alpha/smarter/smarter/apps/backoffice/api/v1/contract/sam/Interview.schema.json
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Interview.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate FileLibraryPlugin manifests
         files: ^src/frontoffice/plugins/files/.*\.ya?ml$
         args:
           - --schemafile
-          # The FileLibraryPlugin schema is read from smarter's alpha branch, the one that publishes it until the
-          # platform release that includes the platform source. Then this url changes to main, as the other kinds' do.
-          - https://raw.githubusercontent.com/smarter-sh/smarter/alpha/smarter/smarter/apps/backoffice/api/v1/contract/sam/FileLibraryPlugin.schema.json
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/FileLibraryPlugin.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate Budget manifests
         files: ^src/core/budgets/.*\.ya?ml$
         args:
           - --schemafile
-          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/Budget.schema.json
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Budget.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate Catalog manifests
         files: ^src/frontoffice/catalogs/.*\.ya?ml$
         args:
           - --schemafile
-          # Read from smarter's alpha branch, as the Interview schema is, until the release that includes Catalogs.
-          - https://raw.githubusercontent.com/smarter-sh/smarter/alpha/smarter/smarter/apps/backoffice/api/v1/contract/sam/Catalog.schema.json
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Catalog.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate Guardrail manifests
         files: ^src/backoffice/[^/]+/guardrails/.*\.ya?ml$
         args:
           - --schemafile
-          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/Guardrail.schema.json
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Guardrail.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate Orchestrator manifests
         files: ^src/backoffice/[^/]+/orchestrators/.*\.ya?ml$
         args:
           - --schemafile
-          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/Orchestrator.schema.json
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Orchestrator.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate Account manifests
         files: ^src/core/accounts/.*\.ya?ml$
         args:
           - --schemafile
-          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/Account.schema.json
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Account.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate User manifests
         files: ^src/core/users/.*\.ya?ml$
         args:
           - --schemafile
-          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/api/v1/contract/sam/User.schema.json
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/User.schema.json
