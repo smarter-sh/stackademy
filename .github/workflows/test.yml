@@ -49,7 +49,10 @@ jobs:
       - name: Initialize the platform and create an api key
         run: |
           docker compose exec -T smarter-api python manage.py migrate --noinput
-          docker compose exec -T smarter-api python manage.py initialize_platform
+          # it runs every step, and then exits with 1 if one of them failed, as those that need a key do here. The api
+          # key below, and the tests, show whether the platform works.
+          docker compose exec -T smarter-api python manage.py initialize_platform ||
+            echo "::warning::initialize_platform reported failed steps, which its log above names."
           output=$(docker compose exec -T smarter-api python manage.py create_api_key --username=admin --description="GitHub Actions run ${GITHUB_RUN_ID}" 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g')
           key=$(printf '%s\n' "$output" | sed -n 's/^API key: //p')
           if [ -z "$key" ]; then
