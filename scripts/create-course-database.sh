@@ -123,7 +123,7 @@ if [ -n "$host" ]; then
     target="$host:$port"
 else
     command -v docker >/dev/null 2>&1 || fail "Docker isn't installed. Use --host to connect to a server instead."
-    docker inspect --format '{{.State.Running}}' "$container" 2>/dev/null | grep -q true ||
+    [ "$(docker inspect --format '{{.State.Running}}' "$container" 2>/dev/null)" = "true" ] ||
         fail "the Docker container $container isn't running"
     target="the $container container"
 fi
